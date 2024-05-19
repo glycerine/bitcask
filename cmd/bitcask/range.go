@@ -2,60 +2,53 @@ package main
 
 import (
 	"fmt"
-	"os"
 
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 
 	"go.mills.io/bitcask/v2"
 )
 
-var rangeCmd = &cobra.Command{
-	Use:     "range <start> <end>",
-	Aliases: []string{},
-	Short:   "Perform a range scan for keys from a start to end key",
-	Long: `This performa a range scan for keys  starting with the given start
+// RangeCmd creates the range command
+func RangeCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "range <start> <end>",
+		Aliases: []string{},
+		Short:   "Perform a range scan for keys from a start to end key",
+		Long: `This perform a range scan for keys  starting with the given start
 key and ending with the end key. This uses a Trie to search for matching keys
 within the range and returns all matched keys.`,
-	Args: cobra.ExactArgs(2),
-	Run: func(cmd *cobra.Command, args []string) {
-		path := viper.GetString("path")
+		Args: cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			path := viper.GetString("path")
 
-		start := args[0]
-		end := args[1]
+			start := args[0]
+			end := args[1]
 
-		os.Exit(_range(path, start, end))
-	},
-}
+			db, err := bitcask.Open(path)
+			if err != nil {
+				return fmt.Errorf("error opening database: %w", err)
+			}
+			defer db.Close()
 
-func init() {
-	RootCmd.AddCommand(rangeCmd)
-}
+			if err := db.Range(bitcask.Key(start), bitcask.Key(end), func(key bitcask.Key) error {
+				value, err := db.Get(key)
+				if err != nil {
+					return fmt.Errorf("error reading key %q: %w", key, err)
+				}
 
-func _range(path, start, end string) int {
-	db, err := bitcask.Open(path)
-	if err != nil {
-		log.WithError(err).Error("error opening database")
-		return 1
-	}
-	defer db.Close()
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s\n", string(value)); err != nil {
+					return fmt.Errorf("error writing key %q: %w", key, err)
+				}
 
-	err = db.Range(bitcask.Key(start), bitcask.Key(end), func(key bitcask.Key) error {
-		value, err := db.Get(key)
-		if err != nil {
-			log.WithError(err).Error("error reading key")
-			return err
-		}
+				return nil
+			}); err != nil {
+				return fmt.Errorf("error ranging over keys: %w", err)
+			}
 
-		fmt.Printf("%s\n", string(value))
-		log.WithField("key", key).WithField("value", value).Debug("key/value")
-		return nil
-	})
-	if err != nil {
-		log.WithError(err).Error("error ranging over keys")
-		return 1
+			return nil
+		},
 	}
 
-	return 0
+	return cmd
 }

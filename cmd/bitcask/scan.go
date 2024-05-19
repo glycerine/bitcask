@@ -2,59 +2,52 @@ package main
 
 import (
 	"fmt"
-	"os"
 
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 
 	"go.mills.io/bitcask/v2"
 )
 
-var scanCmd = &cobra.Command{
-	Use:     "scan <prefix>",
-	Aliases: []string{"search", "find"},
-	Short:   "Perform a prefix scan for keys",
-	Long: `This performa a prefix scan for keys  starting with the given
+// ScanCmd creates the scan command
+func ScanCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "scan <prefix>",
+		Aliases: []string{"search", "find"},
+		Short:   "Perform a prefix scan for keys",
+		Long: `This perform a prefix scan for keys  starting with the given
 prefix. This uses a Trie to search for matching keys and returns all matched
 keys.`,
-	Args: cobra.ExactArgs(1),
-	Run: func(cmd *cobra.Command, args []string) {
-		path := viper.GetString("path")
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			path := viper.GetString("path")
 
-		prefix := args[0]
+			prefix := args[0]
 
-		os.Exit(scan(path, prefix))
-	},
-}
+			db, err := bitcask.Open(path)
+			if err != nil {
+				return fmt.Errorf("error opening database: %w", err)
+			}
+			defer db.Close()
 
-func init() {
-	RootCmd.AddCommand(scanCmd)
-}
+			if err := db.Scan(bitcask.Key(prefix), func(key bitcask.Key) error {
+				value, err := db.Get(key)
+				if err != nil {
+					return fmt.Errorf("error reading key %q: %w", key, err)
+				}
 
-func scan(path, prefix string) int {
-	db, err := bitcask.Open(path)
-	if err != nil {
-		log.WithError(err).Error("error opening database")
-		return 1
-	}
-	defer db.Close()
+				if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s\n", string(value)); err != nil {
+					return fmt.Errorf("error writing key %q: %w", key, err)
+				}
 
-	err = db.Scan([]byte(prefix), func(key bitcask.Key) error {
-		value, err := db.Get(key)
-		if err != nil {
-			log.WithError(err).Error("error reading key")
-			return err
-		}
+				return nil
+			}); err != nil {
+				return fmt.Errorf("error ranging over keys: %w", err)
+			}
 
-		fmt.Printf("%s\n", string(value))
-		log.WithField("key", key).WithField("value", value).Debug("key/value")
-		return nil
-	})
-	if err != nil {
-		log.WithError(err).Error("error scanning keys")
-		return 1
+			return nil
+		},
 	}
 
-	return 0
+	return cmd
 }

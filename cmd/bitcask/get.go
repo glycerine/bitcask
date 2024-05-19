@@ -2,50 +2,42 @@ package main
 
 import (
 	"fmt"
-	"os"
 
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 
 	"go.mills.io/bitcask/v2"
 )
 
-var getCmd = &cobra.Command{
-	Use:     "get <key>",
-	Aliases: []string{"view"},
-	Short:   "Get a new Key and display its Value",
-	Long:    `This retrieves a key and display its value`,
-	Args:    cobra.ExactArgs(1),
-	Run: func(cmd *cobra.Command, args []string) {
-		path := viper.GetString("path")
+// GetCmd creates the get command
+func GetCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "get <key>",
+		Aliases: []string{"view"},
+		Short:   "Get a new Key and display its Value",
+		Long:    `This retrieves a key and display its value`,
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			path := viper.GetString("path")
 
-		key := args[0]
+			key := args[0]
 
-		os.Exit(get(path, key))
-	},
-}
+			db, err := bitcask.Open(path)
+			if err != nil {
+				return fmt.Errorf("error opening database: %w", err)
+			}
+			defer db.Close()
 
-func init() {
-	RootCmd.AddCommand(getCmd)
-}
+			value, err := db.Get([]byte(key))
+			if err != nil {
+				return fmt.Errorf("error reading key %q: %w", key, err)
+			}
 
-func get(path, key string) int {
-	db, err := bitcask.Open(path)
-	if err != nil {
-		log.WithError(err).Error("error opening database")
-		return 1
-	}
-	defer db.Close()
+			fmt.Fprintf(cmd.OutOrStdout(), "%s", string(value))
 
-	value, err := db.Get([]byte(key))
-	if err != nil {
-		log.WithError(err).Error("error reading key")
-		return 1
+			return nil
+		},
 	}
 
-	fmt.Printf("%s\n", string(value))
-	log.WithField("key", key).WithField("value", value).Debug("key/value")
-
-	return 0
+	return cmd
 }

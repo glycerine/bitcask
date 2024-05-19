@@ -16,57 +16,6 @@ import (
 	"go.mills.io/bitcask/v2/internal/index"
 )
 
-var recoveryCmd = &cobra.Command{
-	Use:     "recover",
-	Aliases: []string{"recovery"},
-	Short:   "Analyzes and recovers the index file for corruption scenarios",
-	Long: `This analyze files to detect different forms of persistence corruption in 
-persisted files. It also allows to recover the files to the latest point of integrity.
-Recovered files have the .recovered extension`,
-	Args: cobra.ExactArgs(0),
-	PreRun: func(cmd *cobra.Command, args []string) {
-		viper.BindPFlag("dry-run", cmd.Flags().Lookup("dry-run"))
-	},
-	Run: func(cmd *cobra.Command, args []string) {
-		path := viper.GetString("path")
-		dryRun := viper.GetBool("dry-run")
-		os.Exit(recover(path, dryRun))
-	},
-}
-
-func init() {
-	RootCmd.AddCommand(recoveryCmd)
-	recoveryCmd.Flags().BoolP("dry-run", "n", false, "Will only check files health without applying recovery if unhealthy")
-}
-
-func recover(path string, dryRun bool) int {
-	maxKeySize := bitcask.DefaultMaxKeySize
-	maxValueSize := bitcask.DefaultMaxValueSize
-	if cfg, err := config.Load(filepath.Join(path, "config.json")); err == nil {
-		maxKeySize = cfg.MaxKeySize
-		maxValueSize = cfg.MaxValueSize
-	}
-
-	if err := recoverIndex(filepath.Join(path, "index"), maxKeySize, dryRun); err != nil {
-		log.WithError(err).Info("recovering index file")
-		return 1
-	}
-
-	datafiles, err := internal.GetDatafiles(path)
-	if err != nil {
-		log.WithError(err).Info("coudn't list existing datafiles")
-		return 1
-	}
-	for _, file := range datafiles {
-		if err := recoverDatafile(file, maxKeySize, maxValueSize, dryRun); err != nil {
-			log.WithError(err).Info("recovering data file")
-			return 1
-		}
-	}
-
-	return 0
-}
-
 func recoverIndex(path string, maxKeySize uint32, dryRun bool) error {
 	t, err := index.NewIndexer().Load(path, maxKeySize)
 	if err != nil && !index.IsIndexCorruption(err) {
@@ -133,4 +82,50 @@ func recoverDatafile(path string, maxKeySize uint32, maxValueSize uint64, dryRun
 	}
 	log.Debugf("%s is not corrupted", file)
 	return nil
+}
+
+// RecoverCmd creates the recover command
+func RecoverCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "recover",
+		Aliases: []string{"fix", "repair"},
+		Short:   "Analyze and recover the index file for corruption scenarios",
+		Long: `This analyses files to detect different forms of persistence corruption in 
+persisted files. It also allows to recover the files to the latest point of integrity.
+Recovered files have the .recovered extension`,
+		Args: cobra.ExactArgs(0),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			path := viper.GetString("path")
+			dryRun := viper.GetBool("dry-run")
+
+			maxKeySize := bitcask.DefaultMaxKeySize
+			maxValueSize := bitcask.DefaultMaxValueSize
+			if cfg, err := config.Load(filepath.Join(path, "config.json")); err == nil {
+				maxKeySize = cfg.MaxKeySize
+				maxValueSize = cfg.MaxValueSize
+			}
+
+			if err := recoverIndex(filepath.Join(path, "index"), maxKeySize, dryRun); err != nil {
+				return fmt.Errorf("error recovering index: %w", err)
+			}
+
+			datafiles, err := internal.GetDatafiles(path)
+			if err != nil {
+				return fmt.Errorf("error getting datafiles: %w", err)
+			}
+
+			for _, fn := range datafiles {
+				if err := recoverDatafile(fn, maxKeySize, maxValueSize, dryRun); err != nil {
+					return fmt.Errorf("error recovering datafile %q: %w", fn, err)
+				}
+			}
+
+			return nil
+		},
+	}
+
+	cmd.Flags().BoolP("dry-run", "n", false, "Will only check files health without applying recovery if unhealthy")
+	viper.BindPFlag("dry-run", cmd.Flags().Lookup("dry-run"))
+
+	return cmd
 }

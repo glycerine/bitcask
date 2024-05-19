@@ -3,53 +3,47 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 
 	"go.mills.io/bitcask/v2"
 )
 
-var statsCmd = &cobra.Command{
-	Use:     "stats",
-	Aliases: []string{},
-	Short:   "Display statis about the Database",
-	Long:    `This displays statistics about the Database"`,
-	Args:    cobra.ExactArgs(0),
-	Run: func(cmd *cobra.Command, args []string) {
-		path := viper.GetString("path")
+// StatsCmd creates the stats command
+func StatsCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "stats",
+		Aliases: []string{},
+		Short:   "Display statis about the Database",
+		Long:    `This displays statistics about the Database"`,
+		Args:    cobra.ExactArgs(0),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			path := viper.GetString("path")
 
-		os.Exit(stats(path))
-	},
-}
+			db, err := bitcask.Open(path)
+			if err != nil {
+				return fmt.Errorf("error opening database: %w", err)
+			}
+			defer db.Close()
 
-func init() {
-	RootCmd.AddCommand(statsCmd)
-}
+			stats, err := db.Stats()
+			if err != nil {
+				return fmt.Errorf("error getting stats: %w", err)
+			}
 
-func stats(path string) int {
-	db, err := bitcask.Open(path)
-	if err != nil {
-		log.WithError(err).Error("error opening database")
-		return 1
-	}
-	defer db.Close()
+			data, err := json.MarshalIndent(stats, "", "  ")
+			if err != nil {
+				return fmt.Errorf("error serializing stats: %w", err)
+			}
 
-	stats, err := db.Stats()
-	if err != nil {
-		log.WithError(err).Error("error getting stats")
-		return 1
-	}
+			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "%s", string(data)); err != nil {
+				return fmt.Errorf("error writing stats: %w", err)
+			}
 
-	data, err := json.MarshalIndent(stats, "", "  ")
-	if err != nil {
-		log.WithError(err).Error("error marshalling stats")
-		return 1
+			return nil
+		},
 	}
 
-	fmt.Println(string(data))
-
-	return 0
+	return cmd
 }

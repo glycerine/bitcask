@@ -4,103 +4,84 @@ import (
 	"bufio"
 	"encoding/base64"
 	"encoding/json"
-	"io"
+	"fmt"
 	"os"
 
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 
 	"go.mills.io/bitcask/v2"
 )
 
-var importCmd = &cobra.Command{
-	Use:     "import",
-	Aliases: []string{"restore", "read"},
-	Short:   "Import a database",
-	Long: `This command allows you to import or restore a database from a
+// ImportCmd creates the import command
+func ImportCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "import",
+		Aliases: []string{"restore", "read"},
+		Short:   "Import a database",
+		Long: `This command allows you to import or restore a database from a
 previous export/dump using the export command either creating a new database
 or adding additional key/value pairs to an existing one.`,
-	Args: cobra.RangeArgs(0, 1),
-	Run: func(cmd *cobra.Command, args []string) {
-		var input string
+		Args: cobra.RangeArgs(0, 1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			var input string
 
-		path := viper.GetString("path")
+			path := viper.GetString("path")
 
-		if len(args) == 1 {
-			input = args[0]
-		} else {
-			input = "-"
-		}
+			if len(args) == 1 {
+				input = args[0]
+			} else {
+				input = "-"
+			}
 
-		os.Exit(_import(path, input))
-	},
-}
+			db, err := bitcask.Open(path, getBitcaskOptionsFromFlags(cmd)...)
+			if err != nil {
+				return fmt.Errorf("error opening database: %w", err)
+			}
+			defer db.Close()
 
-func init() {
-	RootCmd.AddCommand(importCmd)
-}
+			r := cmd.InOrStdin()
+			if input != "-" {
+				f, err := os.Open(input)
+				if err != nil {
+					return fmt.Errorf("error opening input file %q for reading: %w", input, err)
+				}
+				r = f
+				defer f.Close()
+			}
 
-func _import(path, input string) int {
-	var (
-		err error
-		r   io.ReadCloser
-	)
+			var kv kvPair
 
-	db, err := bitcask.Open(path)
-	if err != nil {
-		log.WithError(err).Error("error opening database")
-		return 1
-	}
-	defer db.Close()
+			scanner := bufio.NewScanner(r)
+			for scanner.Scan() {
+				if err := json.Unmarshal(scanner.Bytes(), &kv); err != nil {
+					return fmt.Errorf("error reading input: %w", err)
+				}
 
-	if input == "-" {
-		r = os.Stdin
-	} else {
-		r, err = os.Open(input)
-		if err != nil {
-			log.WithError(err).
-				WithField("input", input).
-				Error("error opening input for reading")
-			return 1
-		}
-	}
+				key, err := base64.StdEncoding.DecodeString(kv.Key)
+				if err != nil {
+					return fmt.Errorf("error decoding key %q: %w", kv.Key, err)
+				}
 
-	var kv kvPair
+				value, err := base64.StdEncoding.DecodeString(kv.Value)
+				if err != nil {
+					return fmt.Errorf("error decoding value for %q: %w", kv.Key, err)
+				}
 
-	scanner := bufio.NewScanner(r)
-	for scanner.Scan() {
-		if err := json.Unmarshal(scanner.Bytes(), &kv); err != nil {
-			log.WithError(err).
-				WithField("input", input).
-				Error("error reading input")
-			return 2
-		}
+				if err := db.Put(key, value); err != nil {
+					return fmt.Errorf("error writing key %q: %w", key, err)
+				}
+			}
+			if err := scanner.Err(); err != nil {
+				return fmt.Errorf("error reading input: %w", err)
 
-		key, err := base64.StdEncoding.DecodeString(kv.Key)
-		if err != nil {
-			log.WithError(err).Error("error decoding key")
-			return 2
-		}
+			}
 
-		value, err := base64.StdEncoding.DecodeString(kv.Value)
-		if err != nil {
-			log.WithError(err).Error("error decoding value")
-			return 2
-		}
-
-		if err := db.Put(key, value); err != nil {
-			log.WithError(err).Error("error writing key/value")
-			return 2
-		}
-	}
-	if err := scanner.Err(); err != nil {
-		log.WithError(err).
-			WithField("input", input).
-			Error("error reading input")
-		return 2
-
+			return nil
+		},
 	}
 
-	return 0
+	addBitcaskFlagOptions(cmd)
+
+	return cmd
 }
