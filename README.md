@@ -6,6 +6,10 @@ A high performance Key/Value store written in [Go](https://golang.org) with a pr
 
 For a more feature-complete Redis-compatible server, distributed key/value store have a look at [Bitraft](https://git.mills.io/prologic/bitraft) which uses this library as its backend. Use [Bitcask](https://go.mills.io/bitcask/v2) as a starting point or if you want to embed in your application, use [Bitraft](https://git.mills.io/prologic/bitraft) if you need a complete server/client solution with high availability with a Redis-compatible API.
 
+Table of Contents:
+
+<!--toc-->
+
 ## Features
 
 * Embedded (`import "go.mills.io/bitcask/v2"`)
