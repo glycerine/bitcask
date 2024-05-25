@@ -39,14 +39,14 @@ Table of Contents:
 ## Migrating from Bitcask v1
 
 If you are migrating from Bitcask v1 ([git.mills.io/prologic/bitcask)[bitcask-v1]),
-to Bitcask v2 ([go.mills.io/bitcask][bitcask-v2]), please update your code as follows:
+to Bitcask v2 ([go.mills.io/bitcask/v2][bitcask-v2]), please update your code as follows:
 
-- Update your import path to [go.mills.io][bitcask-v2]:
+- Update your import path to [go.mills.io/bitcask/v2][bitcask-v2]:
 
 ```diff
 import (
 - "git.mills.io/prologic/bitcask"
-+ "go.mills.io/bitcask"
++ "go.mills.io/bitcask/v2"
 )
 ```
 
@@ -281,4 +281,4 @@ bitcask is licensed under the term of the [MIT License](https://go.mills.io/bitc
 ----
 
 [bitcask-v1]: https://pkg.go.dev/git.mills.io/prologic/bitcask
-[bitcask-v2]: https://pkg.go.dev/go.mills.io/bitcask
+[bitcask-v2]: https://pkg.go.dev/go.mills.io/bitcask/v2
