@@ -25,7 +25,7 @@ to Bitcask v2 ([go.mills.io/bitcask][bitcask-v2]), please update your code as fo
 
 ```diff
 import (
-- "git.mills.io/prologic/bitcask
+- "git.mills.io/prologic/bitcask"
 + "go.mills.io/bitcask"
 )
 ```
