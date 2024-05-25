@@ -1,4 +1,12 @@
 
+<a name="v2.0.5"></a>
+## [v2.0.5](https://go.mills.io/bitcask/v2/compare/v2.0.4...v2.0.5) (2024-05-25)
+
+### Bug Fixes
+
+* Fix some code that had lint warnings, Add configuration options to README
+
+
 <a name="v2.0.4"></a>
 ## [v2.0.4](https://go.mills.io/bitcask/v2/compare/v2.0.3...v2.0.4) (2024-05-25)
 
@@ -17,6 +25,10 @@
 * Add migration guide for Bitcask v2
 * Add support for basic collections (#255)
 * Add support for opening dadtabase in readonly mode (#254)
+
+### Updates
+
+* Update CHANGELOG for v2.0.4
 
 
 <a name="v2.0.3"></a>
