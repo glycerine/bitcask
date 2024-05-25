@@ -9,7 +9,7 @@ import (
 
 // Config contains the bitcask configuration parameters
 type Config struct {
-	MaxDatafileSize int         `json:"max_datafile_size"`
+	MaxDatafileSize uint64      `json:"max_datafile_size"`
 	MaxKeySize      uint32      `json:"max_key_size"`
 	MaxValueSize    uint64      `json:"max_value_size"`
 	SyncWrites      bool        `json:"sync_writes"`

@@ -86,7 +86,7 @@ func WithFileMode(mode os.FileMode) Option {
 }
 
 // WithMaxDatafileSize sets the maximum datafile size option
-func WithMaxDatafileSize(size int) Option {
+func WithMaxDatafileSize(size uint64) Option {
 	return func(cfg *config.Config) error {
 		cfg.MaxDatafileSize = size
 		return nil

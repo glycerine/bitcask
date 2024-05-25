@@ -30,7 +30,7 @@ func addBitcaskFlagOptions(cmd *cobra.Command) {
 func getBitcaskOptionsFromFlags(cmd *cobra.Command) []bitcask.Option {
 	options := []bitcask.Option{}
 
-	if val, err := cmd.Flags().GetInt(maxFileSizeOption); err == nil {
+	if val, err := cmd.Flags().GetUint64(maxFileSizeOption); err == nil {
 		options = append(options, bitcask.WithMaxDatafileSize(val))
 	}
 
