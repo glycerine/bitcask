@@ -9,6 +9,22 @@ For a more feature-complete Redis-compatible server, distributed key/value store
 Table of Contents:
 
 <!--toc-->
+- [bitcask](#bitcask)
+    * [Features](#features)
+    * [Migrating from Bitcask v1](#migrating-from-bitcask-v1)
+    * [Is Bitcask right for my project?](#is-bitcask-right-for-my-project)
+    * [Development](#development)
+    * [Install](#install)
+    * [Usage (library)](#usage-library)
+    * [Usage (tool)](#usage-tool)
+    * [Usage (server)](#usage-server)
+    * [Docker](#docker)
+    * [Performance](#performance)
+    * [Contributors](#contributors)
+    * [Related Projects](#related-projects)
+    * [License](#license)
+
+<!-- tocstop -->
 
 ## Features
 
