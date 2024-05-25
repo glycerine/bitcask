@@ -16,6 +16,38 @@ For a more feature-complete Redis-compatible server, distributed key/value store
 * Full Transactions support
 * Low latency
 
+## Migrating from Bitcask v1
+
+If you are migrating from Bitcask v1 ([git.mills.io/prologic/bitcask)[bitcask-v1]),
+to Bitcask v2 ([go.mills.io/bitcask][bitcask-v2]), please update your code as follows:
+
+- Update your import path to [go.mills.io][bitcask-v2]:
+
+```diff
+import (
+- "git.mills.io/prologic/bitcask
++ "go.mills.io/bitcask"
+)
+```
+
+- `bitcask.DB` is now an interface. Please update your code as follows:
+
+```diff
+type Store struct {
+-  db *bitcask.DB
++  db bitcask.DB
+}
+```
+
+- Iterators that take a `bitcask.KeyFunc` as input now use `bitcask.Key` as the type for keys rather than `[] byte]`.
+
+```diff
+- db.Scan(prefix, func (key []byte) error {
++ db.Scan(prefix, func (key bitcask.Key) error {
+  //
+})
+```
+
 ## Is Bitcask right for my project?
 
 __NOTE__: Please read this carefully to identify whether using Bitcask is
@@ -225,3 +257,8 @@ to the project. If you contribute a PR please consider adding your name there.
 ## License
 
 bitcask is licensed under the term of the [MIT License](https://go.mills.io/bitcask/v2/blob/master/LICENSE)
+
+----
+
+[bitcask-v1]: https://pkg.go.dev/git.mills.io/prologic/bitcask
+[bitcask-v2]: https://pkg.go.dev/go.mills.io/bitcask
