@@ -1,4 +1,24 @@
 
+<a name="v2.0.4"></a>
+## [v2.0.4](https://go.mills.io/bitcask/v2/compare/v2.0.3...v2.0.4) (2024-05-25)
+
+### Bug Fixes
+
+* Fix recovery sub-command to reuse the existing recovery functionality
+* Fix v2 import paths in README
+* Fix typos in README
+* Fix duplicate options in batch and iterator
+* Fix iterator options to not be publicly exported
+
+### Features
+
+* Add TOC to README
+* Add TOC to README
+* Add migration guide for Bitcask v2
+* Add support for basic collections (#255)
+* Add support for opening dadtabase in readonly mode (#254)
+
+
 <a name="v2.0.3"></a>
 ## [v2.0.3](https://go.mills.io/bitcask/v2/compare/v2.0.2...v2.0.3) (2023-11-12)
 
@@ -8,6 +28,7 @@
 
 ### Updates
 
+* Update CHANGELOG for v2.0.3
 * Update dependencies
 
 
