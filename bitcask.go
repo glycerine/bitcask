@@ -590,7 +590,7 @@ func getSortedDatafiles(datafiles map[int]data.Datafile) []data.Datafile {
 
 // loadIndexes loads index from disk to memory. If index is not available or partially available (last bitcask process crashed)
 // then it iterates over last datafile and construct index
-func loadIndexes(b *bitcask, dataFiles map[int]data.Datafile, lastID int) (*iradix.Tree[internal.Item], error) {
+func loadIndexes(b *bitcask, dataFiles map[int]data.Datafile, _ int) (*iradix.Tree[internal.Item], error) {
 	t, err := b.indexer.Load(filepath.Join(b.path, "index"), b.config.MaxKeySize)
 	if err != nil {
 		return loadIndexFromDatafiles(dataFiles)

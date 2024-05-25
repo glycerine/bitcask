@@ -50,7 +50,7 @@ func withConfig(src *config.Config) Option {
 }
 
 // WithAutoReadonly sets auto readonly mode, which if set automatically opens
-// the database in readonly mode if the database is already locked by another
+// thGe database in readonly mode if the database is already locked by another
 // process. The default behaviour is to return ErrDatabaseLocked.
 func WithAutoReadonly(enabled bool) Option {
 	return func(cfg *config.Config) error {

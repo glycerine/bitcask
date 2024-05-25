@@ -14,7 +14,7 @@ import (
 
 type transactionOptions struct{}
 
-func defaultTransactionOptions(cfg *config.Config) *transactionOptions {
+func defaultTransactionOptions(_ *config.Config) *transactionOptions {
 	return &transactionOptions{}
 }
 

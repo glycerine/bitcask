@@ -38,8 +38,8 @@ func TestList(t *testing.T) {
 	})
 
 	t.Run("Len", func(t *testing.T) {
-		len, err := l.Len()
+		n, err := l.Len()
 		assert.NoError(err)
-		assert.Equal(int64(3), len)
+		assert.Equal(int64(3), n)
 	})
 }

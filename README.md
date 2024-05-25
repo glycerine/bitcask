@@ -16,6 +16,7 @@ Table of Contents:
     * [Development](#development)
     * [Install](#install)
     * [Usage (library)](#usage-library)
+        * [Configuration Options](#configuration-options)
     * [Usage (tool)](#usage-tool)
     * [Usage (server)](#usage-server)
     * [Docker](#docker)
@@ -162,6 +163,23 @@ See the [GoDoc](https://godoc.org/go.mills.io/bitcask/v2) for further
 documentation and other examples.
 
 See also [examples](./examples)
+
+### Configuration Options
+
+The default options (_if none are specified_) default to a Bitcask instance with:
+
+- Maximum Keys of 64 bytes
+- Maximum Values of 65 KB
+- Maximum Datafiles of 1 MB (_before rotating_)
+- Synchronous Writes: off
+- Auto Recovery: on
+
+The default are designed for high performance in mind with recovery on startup.
+
+Any of these options can be changed with any of the `WithXXX(...)` options.
+
+> [!NOTE]: If you require better reliability over performance, please enable synchronous writes
+with the `WithSyncWrites(true)`.
 
 ## Usage (tool)
 
