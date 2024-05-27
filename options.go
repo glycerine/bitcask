@@ -7,6 +7,12 @@ import (
 )
 
 const (
+	// DefaultDebug is the default debug mode
+	DefaultDebug = false
+
+	// DefaultPath is the default path
+	DefaultPath = "/tmp/bitcask.db"
+	
 	// DefaultDirMode is the default os.FileMode used when creating directories
 	DefaultDirMode = os.FileMode(0700)
 
@@ -25,8 +31,8 @@ const (
 	// DefaultSyncWrites is the default file synchronization action
 	DefaultSyncWrites = false
 
-	// DefaultAutoReadonly is the default auto-readonly option, if set the database is automatically opened in readonly mode if already locked by another process
-	DefaultAutoReadonly = false
+	// DefaultOpenReadonly if true opens the database in read-only mode if it is already opened for writing by another process.
+	DefaultOpenReadonly = false
 
 	// DefaultAutoRecovery is the default auto-recovery action, if set will attempt to automatically recover the database if required
 	DefaultAutoRecovery = true
@@ -41,7 +47,7 @@ func withConfig(src *config.Config) Option {
 		cfg.MaxKeySize = src.MaxKeySize
 		cfg.MaxValueSize = src.MaxValueSize
 		cfg.SyncWrites = src.SyncWrites
-		cfg.AutoReadonly = src.AutoReadonly
+		cfg.OpenReadonly = src.OpenReadonly
 		cfg.AutoRecovery = src.AutoRecovery
 		cfg.DirMode = src.DirMode
 		cfg.FileMode = src.FileMode
@@ -49,12 +55,10 @@ func withConfig(src *config.Config) Option {
 	}
 }
 
-// WithAutoReadonly sets auto readonly mode, which if set automatically opens
-// thGe database in readonly mode if the database is already locked by another
-// process. The default behaviour is to return ErrDatabaseLocked.
-func WithAutoReadonly(enabled bool) Option {
+// WithOpenReadonly opens the database in readonly mode.
+func WithOpenReadonly(enabled bool) Option {
 	return func(cfg *config.Config) error {
-		cfg.AutoReadonly = enabled
+		cfg.OpenReadonly = enabled
 		return nil
 	}
 }
@@ -124,7 +128,7 @@ func newDefaultConfig() *config.Config {
 		MaxKeySize:      DefaultMaxKeySize,
 		MaxValueSize:    DefaultMaxValueSize,
 		SyncWrites:      DefaultSyncWrites,
-		AutoReadonly:    DefaultAutoReadonly,
+		OpenReadonly:    DefaultOpenReadonly,
 		AutoRecovery:    DefaultAutoRecovery,
 		DirMode:         DefaultDirMode,
 		FileMode:        DefaultFileMode,

@@ -13,7 +13,7 @@ type Config struct {
 	MaxKeySize      uint32      `json:"max_key_size"`
 	MaxValueSize    uint64      `json:"max_value_size"`
 	SyncWrites      bool        `json:"sync_writes"`
-	AutoReadonly    bool        `json:"auto_readonly"`
+	OpenReadonly    bool        `json:"-"`
 	AutoRecovery    bool        `json:"auto_recovery"`
 	DirMode         os.FileMode `json:"dir_mode"`
 	FileMode        os.FileMode `json:"file_mode"`

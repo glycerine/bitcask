@@ -24,7 +24,7 @@ keys.`,
 
 			prefix := args[0]
 
-			db, err := bitcask.Open(path)
+			db, err := bitcask.Open(path, bitcask.WithOpenReadonly(viper.GetBool(openReadonlyOption)))
 			if err != nil {
 				return fmt.Errorf("error opening database: %w", err)
 			}

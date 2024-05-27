@@ -8,7 +8,14 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 
+	"go.mills.io/bitcask/v2"
 	"go.mills.io/bitcask/v2/internal"
+)
+
+const (
+	pathOption         = "path"
+	debugOption        = "debug"
+	openReadonlyOption = "open-read-only"
 )
 
 // RootCmd represents the base command when called without any subcommands
@@ -24,7 +31,7 @@ This lets you get, set and delete key/value pairs as well as perform merge
 however is also intended to be useful in shell scripts.`,
 		PersistentPreRun: func(cmd *cobra.Command, args []string) {
 			// set logging level
-			if viper.GetBool("debug") {
+			if viper.GetBool(debugOption) {
 				log.SetLevel(log.DebugLevel)
 			} else {
 				log.SetLevel(log.InfoLevel)
@@ -35,24 +42,34 @@ however is also intended to be useful in shell scripts.`,
 	}
 
 	cmd.PersistentFlags().BoolP(
-		"debug", "d", false,
+		debugOption, "d", false,
 		"Enable debug logging",
 	)
 
 	cmd.PersistentFlags().StringP(
-		"path", "p", "/tmp/bitcask",
+		pathOption, "p", "/tmp/bitcask",
 		"Path to Bitcask database",
 	)
 
-	if err := viper.BindPFlag("path", cmd.PersistentFlags().Lookup("path")); err != nil {
-		log.Fatal("error binding path flag")
-	}
-	viper.SetDefault("path", "/tmp/bitcask")
+	cmd.PersistentFlags().BoolP(
+		openReadonlyOption, "r", bitcask.DefaultOpenReadonly,
+		"Open database in readonly mode",
+	)
 
-	if err := viper.BindPFlag("debug", cmd.PersistentFlags().Lookup("debug")); err != nil {
-		log.Fatal("error binding debug flag")
+	if err := viper.BindPFlag(debugOption, cmd.PersistentFlags().Lookup(debugOption)); err != nil {
+		log.Fatalf("error binding %s flag", debugOption)
 	}
-	viper.SetDefault("debug", false)
+	viper.SetDefault(debugOption, bitcask.DefaultDebug)
+
+	if err := viper.BindPFlag(pathOption, cmd.PersistentFlags().Lookup(pathOption)); err != nil {
+		log.Fatalf("error binding %s flag", pathOption)
+	}
+	viper.SetDefault(pathOption, bitcask.DefaultPath)
+
+	if err := viper.BindPFlag(openReadonlyOption, cmd.PersistentFlags().Lookup(openReadonlyOption)); err != nil {
+		log.Fatalf("error binding %s flag", openReadonlyOption)
+	}
+	viper.SetDefault(openReadonlyOption, bitcask.DefaultOpenReadonly)
 
 	return cmd
 }

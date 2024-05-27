@@ -25,7 +25,7 @@ within the range and returns all matched keys.`,
 			start := args[0]
 			end := args[1]
 
-			db, err := bitcask.Open(path)
+			db, err := bitcask.Open(path, bitcask.WithOpenReadonly(viper.GetBool(openReadonlyOption)))
 			if err != nil {
 				return fmt.Errorf("error opening database: %w", err)
 			}

@@ -78,7 +78,7 @@ optionally compress the output with standard compression tools such as gzip.`,
 				output = "-"
 			}
 
-			db, err := bitcask.Open(path)
+			db, err := bitcask.Open(path, bitcask.WithOpenReadonly(viper.GetBool(openReadonlyOption)))
 			if err != nil {
 				return fmt.Errorf("error opening database: %w", err)
 			}

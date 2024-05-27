@@ -15,13 +15,13 @@ func StatsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "stats",
 		Aliases: []string{},
-		Short:   "Display statis about the Database",
+		Short:   "Display statistics about the Database",
 		Long:    `This displays statistics about the Database"`,
 		Args:    cobra.ExactArgs(0),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			path := viper.GetString("path")
 
-			db, err := bitcask.Open(path)
+			db, err := bitcask.Open(path, bitcask.WithOpenReadonly(viper.GetBool(openReadonlyOption)))
 			if err != nil {
 				return fmt.Errorf("error opening database: %w", err)
 			}

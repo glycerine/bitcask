@@ -495,7 +495,7 @@ func Open(path string, options ...Option) (DB, error) {
 	}
 
 	if !ok {
-		if !cfg.AutoReadonly {
+		if !cfg.OpenReadonly {
 			return nil, ErrDatabaseLocked
 		}
 

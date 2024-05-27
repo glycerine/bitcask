@@ -20,7 +20,7 @@ func KeysCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			path := viper.GetString("path")
 
-			db, err := bitcask.Open(path)
+			db, err := bitcask.Open(path, bitcask.WithOpenReadonly(viper.GetBool(openReadonlyOption)))
 			if err != nil {
 				return fmt.Errorf("error opening database: %w", err)
 			}

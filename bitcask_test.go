@@ -1296,7 +1296,7 @@ func TestLocking(t *testing.T) {
 	require.Error(t, err)
 	assert.EqualError(t, err, ErrDatabaseLocked.Error())
 
-	rdb, err := Open(testDir, WithAutoReadonly(true))
+	rdb, err := Open(testDir, WithOpenReadonly(true))
 	require.NoError(t, err)
 	assert.True(t, rdb.Readonly())
 
@@ -1326,7 +1326,7 @@ func TestLockingAfterMerge(t *testing.T) {
 	assert.NoError(t, err)
 	defer db.Close()
 
-	rdb, err := Open(testDir, WithAutoReadonly(true))
+	rdb, err := Open(testDir, WithOpenReadonly(true))
 	require.NoError(t, err)
 	assert.True(t, rdb.Readonly())
 
