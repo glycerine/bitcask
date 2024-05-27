@@ -1,10 +1,29 @@
 
+<a name="v2.0.6"></a>
+## [v2.0.6](https://go.mills.io/bitcask/v2/compare/v2.0.5...v2.0.6) (2024-05-27)
+
+### Bug Fixes
+
+* Fix .gitignore to ignore coverage files
+* Fix tests to ensure all sub-packages are tested
+* Fix migration guide
+* Fix DatafileSize options to be uint64 so options are less confusing (Fixes #260)
+
+### Features
+
+* Add better readonly support renaming WithAutoReadonly() to WithOpenReadonly() and adding a -r/--open-read-only global flag to bitcask CLI
+
+
 <a name="v2.0.5"></a>
 ## [v2.0.5](https://go.mills.io/bitcask/v2/compare/v2.0.4...v2.0.5) (2024-05-25)
 
 ### Bug Fixes
 
 * Fix some code that had lint warnings, Add configuration options to README
+
+### Updates
+
+* Update CHANGELOG for v2.0.5
 
 
 <a name="v2.0.4"></a>
