@@ -51,14 +51,17 @@ import (
 )
 ```
 
-- `bitcask.DB` is now an interface. Please update your code as follows:
+- `*bitcask.Bitcask` has been replaced with an interface called `bitcask.DB`.
+Please update your code as follows:
 
 ```diff
 type Store struct {
--  db *bitcask.DB
+-  db *bitcask.Bitcask
 +  db bitcask.DB
 }
 ```
+
+- `WithSync(true)` was changed to `WithSyncWrites(true)`
 
 - Iterators that take a `bitcask.KeyFunc` as input now use `bitcask.Key` as the type for keys rather than `[] byte]`.
 
