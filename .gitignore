@@ -1,6 +1,7 @@
 *~*
 *.db
 *.bak
+*.out
 *.prof
 **.envrc
 **/.DS_Store
