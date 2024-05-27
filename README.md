@@ -1,6 +1,8 @@
 # bitcask
 
 [![Go Reference](https://pkg.go.dev/badge/go.mills.io/bitcask/v2.svg)](https://pkg.go.dev/go.mills.io/bitcask/v2)
+[![Build Status](https://git.mills.io/prologic/bitcask/actions/workflows/build.yaml)](https://git.mills.io/prologic/bitcask/actions?workflow=build.yml)
+[![Test Status](https://git.mills.io/prologic/bitcask/actions/workflows/test.yaml)](https://git.mills.io/prologic/bitcask/actions?workflow=test.yml)
 
 A high performance Key/Value store written in [Go](https://golang.org) with a predictable read/write performance and high throughput. Uses a [Bitcask](https://en.wikipedia.org/wiki/Bitcask) on-disk layout (LSM+WAL) similar to [Riak](https://riak.com/)
 
