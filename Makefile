@@ -54,7 +54,7 @@ test: build
 		-cover -coverprofile=coverage.out -covermode=atomic \
 		-coverpkg=$(shell go list) \
 		-race \
-		.
+		./...
 
 setup:
 
