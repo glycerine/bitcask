@@ -2,6 +2,7 @@ package bitcask
 
 import (
 	"bytes"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"io/ioutil"
@@ -18,6 +19,30 @@ import (
 
 	"go.mills.io/bitcask/v2/internal/config"
 )
+
+const (
+	alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+)
+
+// RandomKey returns a random key of length n
+func RandomKey(n int) Key {
+	bytes := make([]byte, n)
+	rand.Read(bytes)
+	for i, b := range bytes {
+		bytes[i] = alphabet[b%byte(len(alphabet))]
+	}
+	return Key(bytes)
+}
+
+// RandomValue returns a random key of length n
+func RandomValue(n int) Value {
+	bytes := make([]byte, n)
+	rand.Read(bytes)
+	for i, b := range bytes {
+		bytes[i] = alphabet[b%byte(len(alphabet))]
+	}
+	return Value(bytes)
+}
 
 type sortByteArrays [][]byte
 
@@ -1316,6 +1341,29 @@ func TestLocking(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, expected, actual)
 
+}
+
+func TestTransactions(t *testing.T) {
+	testDir, err := os.MkdirTemp("", "bitcask")
+	assert.NoError(t, err)
+
+	db, err := Open(testDir, WithMaxDatafileSize(32))
+	assert.NoError(t, err)
+	defer db.Close()
+
+	require.NoError(t, db.Put(Key("foo"), Value("bar")))
+
+	txn := db.Transaction()
+	defer txn.Discard()
+
+	// Ensure datafile is rotated
+	for i := 0; i <= 100; i++ {
+		require.NoError(t, db.Put(RandomKey(15), RandomValue(32)))
+	}
+
+	val, err := txn.Get(Key("foo"))
+	require.NoError(t, err)
+	assert.EqualValues(t, "bar", val)
 }
 
 func TestLockingAfterMerge(t *testing.T) {

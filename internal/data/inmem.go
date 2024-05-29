@@ -34,6 +34,10 @@ func (df *inMemoryDatafile) Close() error {
 	return nil
 }
 
+func (df *inMemoryDatafile) CloseWriter() error {
+	return nil
+}
+
 func (df *inMemoryDatafile) Sync() error {
 	return nil
 }

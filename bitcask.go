@@ -209,28 +209,15 @@ func (b *bitcask) maybeRotate() error {
 		return nil
 	}
 
-	err := b.current.Close()
+	err := b.current.CloseWriter()
 	if err != nil {
 		return err
 	}
 
 	id := b.current.FileID()
-
-	df, err := data.NewOnDiskDatafile(
-		b.path, id, true,
-		b.config.MaxKeySize,
-		b.config.MaxValueSize,
-		b.config.FileMode,
-	)
-	if err != nil {
-		return err
-	}
-
-	b.datafiles[id] = df
-
-	id = b.current.FileID() + 1
+	b.datafiles[id] = b.current
 	current, err := data.NewOnDiskDatafile(
-		b.path, id, false,
+		b.path, id+1, false,
 		b.config.MaxKeySize,
 		b.config.MaxValueSize,
 		b.config.FileMode,

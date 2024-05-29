@@ -52,6 +52,21 @@ func (df *onDiskDatafile) Close() error {
 	return df.w.Close()
 }
 
+func (df *onDiskDatafile) CloseWriter() error {
+	df.Lock()
+	defer df.Unlock()
+
+	defer func() {
+		df.w = nil
+	}()
+
+	err := df.Sync()
+	if err != nil {
+		return err
+	}
+	return df.w.Close()
+}
+
 func (df *onDiskDatafile) Sync() error {
 	if df.w == nil {
 		return nil

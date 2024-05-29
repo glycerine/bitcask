@@ -28,6 +28,7 @@ type Datafile interface {
 	FileID() int
 	Name() string
 	Close() error
+	CloseWriter() error
 	Sync() error
 	Size() int64
 	Read() (internal.Entry, int64, error)
