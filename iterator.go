@@ -20,23 +20,24 @@ type iteratorOptions struct {
 }
 
 // IteratorOption ...
-type IteratorOption func(it *iterator)
+type IteratorOption func(it *Iterator)
 
 // Reverse ...
 func Reverse() IteratorOption {
-	return func(it *iterator) {
+	return func(it *Iterator) {
 		it.opts.reverse = true
 	}
 }
 
-type iterator struct {
-	keys Keys
+// Iterator ...
+type Iterator struct {
+	db   *Bitcask
 	itf  *iradix.Iterator[internal.Item]
 	itr  *iradix.ReverseIterator[internal.Item]
 	opts *iteratorOptions
 }
 
-func (it *iterator) Close() error {
+func (it *Iterator) Close() error {
 	if it.itf == nil && it.itr == nil {
 		return ErrIteratorClosed
 	}
@@ -45,7 +46,7 @@ func (it *iterator) Close() error {
 	return nil
 }
 
-func (it *iterator) Next() (*Item, error) {
+func (it *Iterator) Next() (*Item, error) {
 	var (
 		key  []byte
 		more bool
@@ -61,7 +62,7 @@ func (it *iterator) Next() (*Item, error) {
 		defer it.Close()
 		return nil, ErrStopIteration
 	}
-	value, err := it.keys.Get(key)
+	value, err := it.db.Get(key)
 	if err != nil {
 		defer it.Close()
 		return nil, err
@@ -69,7 +70,7 @@ func (it *iterator) Next() (*Item, error) {
 	return &Item{key, value}, nil
 }
 
-func (it *iterator) SeekPrefix(prefix Key) (*Item, error) {
+func (it *Iterator) SeekPrefix(prefix Key) (*Item, error) {
 	if it.opts.reverse {
 		it.itr.SeekPrefix(prefix)
 	} else {
@@ -79,8 +80,8 @@ func (it *iterator) SeekPrefix(prefix Key) (*Item, error) {
 }
 
 // Iterator returns an iterator for iterating through keys in key order
-func (b *bitcask) Iterator(opts ...IteratorOption) Iterator {
-	it := &iterator{keys: b, opts: &iteratorOptions{}}
+func (b *Bitcask) Iterator(opts ...IteratorOption) *Iterator {
+	it := &Iterator{db: b, opts: &iteratorOptions{}}
 	for _, opt := range opts {
 		opt(it)
 	}

@@ -5,7 +5,7 @@ import (
 	"errors"
 )
 
-func (b *bitcask) List(key Key) *List {
+func (b *Bitcask) List(key Key) *List {
 	return &List{db: b, key: key}
 }
 
@@ -15,7 +15,7 @@ func (b *bitcask) List(key Key) *List {
 // l[key]1 = "b"
 // l[key]2 = "c"
 type List struct {
-	db  DB
+	db  *Bitcask
 	key Key
 }
 

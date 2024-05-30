@@ -20,30 +20,31 @@ func defaultTransactionOptions(_ *config.Config) *transactionOptions {
 }
 
 // TransactionOption ...
-type TransactionOption func(t *transaction)
+type TransactionOption func(t *Txn)
 
-type transaction struct {
-	db        DB
+// Txn ...
+type Txn struct {
+	db        *Bitcask
 	current   data.Datafile
 	previous  data.Datafile
 	datafiles map[int]data.Datafile
-	batch     Batch
+	batch     *Batch
 	trie      *iradix.Txn[internal.Item]
 	opts      *transactionOptions
 }
 
-func (t *transaction) Discard() {}
+func (t *Txn) Discard() {}
 
-func (t *transaction) Commit() error {
+func (t *Txn) Commit() error {
 	return t.db.WriteBatch(t.batch)
 }
 
-func (t *transaction) Has(key Key) bool {
+func (t *Txn) Has(key Key) bool {
 	_, found := t.trie.Root().Get(key)
 	return found
 }
 
-func (t *transaction) Get(key Key) (Value, error) {
+func (t *Txn) Get(key Key) (Value, error) {
 	e, err := t.get(key)
 	if err != nil {
 		return nil, err
@@ -51,11 +52,11 @@ func (t *transaction) Get(key Key) (Value, error) {
 	return e.Value, nil
 }
 
-func (t *transaction) GetReader(key Key) (io.ReadSeeker, error) {
+func (t *Txn) GetReader(key Key) (io.ReadSeeker, error) {
 	return t.getReader(key)
 }
 
-func (t *transaction) get(key []byte) (internal.Entry, error) {
+func (t *Txn) get(key []byte) (internal.Entry, error) {
 	var df data.Datafile
 
 	item, found := t.trie.Root().Get(key)
@@ -86,7 +87,7 @@ func (t *transaction) get(key []byte) (internal.Entry, error) {
 	return e, nil
 }
 
-func (t *transaction) getReader(key []byte) (io.ReadSeeker, error) {
+func (t *Txn) getReader(key []byte) (io.ReadSeeker, error) {
 	var df data.Datafile
 
 	item, found := t.trie.Root().Get(key)
@@ -107,7 +108,7 @@ func (t *transaction) getReader(key []byte) (io.ReadSeeker, error) {
 	return io.NewSectionReader(df.Reader(), item.Offset, item.Size), nil
 }
 
-func (t *transaction) Delete(key Key) error {
+func (t *Txn) Delete(key Key) error {
 	entry, err := t.batch.Delete(key)
 	if err != nil {
 		return err
@@ -123,7 +124,7 @@ func (t *transaction) Delete(key Key) error {
 	return nil
 }
 
-func (t *transaction) Put(key Key, value Value) error {
+func (t *Txn) Put(key Key, value Value) error {
 	entry, err := t.batch.Put(key, value)
 	if err != nil {
 		return err
@@ -141,7 +142,7 @@ func (t *transaction) Put(key Key, value Value) error {
 	return nil
 }
 
-func (t *transaction) ForEach(f KeyFunc) (err error) {
+func (t *Txn) ForEach(f KeyFunc) (err error) {
 	t.trie.Root().Walk(func(key []byte, item internal.Item) bool {
 		if err = f(key); err != nil {
 			return true
@@ -152,8 +153,8 @@ func (t *transaction) ForEach(f KeyFunc) (err error) {
 	return
 }
 
-func (t *transaction) Iterator(opts ...IteratorOption) Iterator {
-	it := &iterator{keys: t, opts: &iteratorOptions{}}
+func (t *Txn) Iterator(opts ...IteratorOption) *Iterator {
+	it := &Iterator{db: t.db, opts: &iteratorOptions{}}
 	for _, opt := range opts {
 		opt(it)
 	}
@@ -165,7 +166,7 @@ func (t *transaction) Iterator(opts ...IteratorOption) Iterator {
 	return it
 }
 
-func (t *transaction) Range(start Key, end Key, f KeyFunc) (err error) {
+func (t *Txn) Range(start Key, end Key, f KeyFunc) (err error) {
 	if bytes.Compare(start, end) == 1 {
 		return ErrInvalidRange
 	}
@@ -191,7 +192,7 @@ func (t *transaction) Range(start Key, end Key, f KeyFunc) (err error) {
 	return
 }
 
-func (t *transaction) Scan(prefix Key, f KeyFunc) (err error) {
+func (t *Txn) Scan(prefix Key, f KeyFunc) (err error) {
 	t.trie.Root().WalkPrefix(prefix, func(key []byte, item internal.Item) bool {
 		// Skip the root node
 		if len(key) == 0 {
@@ -206,7 +207,7 @@ func (t *transaction) Scan(prefix Key, f KeyFunc) (err error) {
 	return
 }
 
-func (b *bitcask) Transaction(opts ...TransactionOption) Transaction {
+func (b *Bitcask) Transaction(opts ...TransactionOption) *Txn {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
 
@@ -214,7 +215,7 @@ func (b *bitcask) Transaction(opts ...TransactionOption) Transaction {
 	previous := b.current.ReopenReadonly()
 	datafiles := b.datafiles
 
-	txn := &transaction{
+	txn := &Txn{
 		db:        b,
 		current:   current,
 		previous:  previous,

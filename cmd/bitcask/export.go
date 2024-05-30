@@ -21,7 +21,7 @@ type kvPair struct {
 	Value string `json:"value"`
 }
 
-func exportKey(db bitcask.DB, w io.Writer) bitcask.KeyFunc {
+func exportKey(db *bitcask.Bitcask, w io.Writer) bitcask.KeyFunc {
 	return func(key bitcask.Key) error {
 		value, err := db.Get(key)
 		if err != nil {

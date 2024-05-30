@@ -22,29 +22,30 @@ func defaultBatchOptions(cfg *config.Config) *batchOptions {
 }
 
 // BatchOption ...
-type BatchOption func(b *batch)
+type BatchOption func(b *Batch)
 
-type batch struct {
-	db      DB
+// Batch ...
+type Batch struct {
+	db      *Bitcask
 	mu      sync.RWMutex
 	entries []internal.Entry
 	opts    *batchOptions
 }
 
-func (b *batch) Clear() {
+func (b *Batch) Clear() {
 	b.mu.Lock()
 	b.entries = nil
 	b.mu.Unlock()
 }
 
-func (b *batch) Entries() []internal.Entry {
+func (b *Batch) Entries() []internal.Entry {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
 
 	return b.entries
 }
 
-func (b *batch) Delete(key Key) (internal.Entry, error) {
+func (b *Batch) Delete(key Key) (internal.Entry, error) {
 	entry := internal.NewEntry(key, Value(nil))
 
 	b.mu.Lock()
@@ -54,7 +55,7 @@ func (b *batch) Delete(key Key) (internal.Entry, error) {
 	return entry, nil
 }
 
-func (b *batch) Put(key Key, value Value) (internal.Entry, error) {
+func (b *Batch) Put(key Key, value Value) (internal.Entry, error) {
 	if len(key) == 0 {
 		return internal.Entry{}, ErrEmptyKey
 	}
@@ -74,8 +75,8 @@ func (b *batch) Put(key Key, value Value) (internal.Entry, error) {
 	return entry, nil
 }
 
-func (b *bitcask) Batch(opts ...BatchOption) Batch {
-	batch := &batch{
+func (b *Bitcask) Batch(opts ...BatchOption) *Batch {
+	batch := &Batch{
 		db:   b,
 		opts: defaultBatchOptions(b.config),
 	}
@@ -87,7 +88,7 @@ func (b *bitcask) Batch(opts ...BatchOption) Batch {
 	return batch
 }
 
-func (b *bitcask) WriteBatch(batch Batch) error {
+func (b *Bitcask) WriteBatch(batch *Batch) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 

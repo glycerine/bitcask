@@ -6,7 +6,7 @@ import (
 	"log"
 )
 
-func (b *bitcask) SortedSet(key Key) *SortedSet {
+func (b *Bitcask) SortedSet(key Key) *SortedSet {
 	return &SortedSet{db: b, key: key}
 }
 
@@ -15,7 +15,7 @@ func (b *bitcask) SortedSet(key Key) *SortedSet {
 // z[key]m member = score
 // z[key]s score member = ""
 type SortedSet struct {
-	db  DB
+	db  *Bitcask
 	key Key
 }
 

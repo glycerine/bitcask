@@ -5,7 +5,7 @@ import (
 	"errors"
 )
 
-func (b *bitcask) Hash(key Key) *Hash {
+func (b *Bitcask) Hash(key Key) *Hash {
 	return &Hash{db: b, key: key}
 }
 
@@ -16,7 +16,7 @@ func (b *bitcask) Hash(key Key) *Hash {
 //	h[key]age = "21"
 //	h[key]sex = "Male"
 type Hash struct {
-	db  DB
+	db  *Bitcask
 	key Key
 }
 

@@ -15,7 +15,7 @@ import (
 
 type server struct {
 	bind string
-	db   bitcask.DB
+	db   *bitcask.Bitcask
 }
 
 func newServer(bind, path string) (*server, error) {

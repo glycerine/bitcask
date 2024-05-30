@@ -12,7 +12,8 @@ var (
 	ErrObjectNotFound = errors.New("error: object not found")
 )
 
-func (b *bitcask) Collection(name string) *Collection {
+// Collection ...
+func (b *Bitcask) Collection(name string) *Collection {
 	return &Collection{db: b, name: name}
 }
 
@@ -20,7 +21,7 @@ func (b *bitcask) Collection(name string) *Collection {
 // documents with a path-based key based on the provided name. This is convenient
 // for storing complex normalized collections of objects.
 type Collection struct {
-	db   DB
+	db   *Bitcask
 	name string
 }
 

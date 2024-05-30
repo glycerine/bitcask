@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func setupDB(t *testing.T) DB {
+func setupDB(t *testing.T) *Bitcask {
 	t.Helper()
 
 	testDir, err := os.MkdirTemp("", "bitcask")

@@ -13,7 +13,7 @@ func TestSortedSet(t *testing.T) {
 	require.NoError(t, err)
 
 	var (
-		db DB
+		db *Bitcask
 		z  *SortedSet
 	)
 

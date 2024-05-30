@@ -73,7 +73,7 @@ func SortByteArrays(src [][]byte) [][]byte {
 
 func TestAll(t *testing.T) {
 	var (
-		db      DB
+		db      *Bitcask
 		testDir string
 		err     error
 	)
@@ -156,7 +156,7 @@ func TestDeletedKeys(t *testing.T) {
 
 	t.Run("Setup", func(t *testing.T) {
 		var (
-			db  DB
+			db  *Bitcask
 			err error
 		)
 
@@ -197,7 +197,7 @@ func TestDeletedKeys(t *testing.T) {
 
 	t.Run("Reopen", func(t *testing.T) {
 		var (
-			db  DB
+			db  *Bitcask
 			err error
 		)
 
@@ -386,7 +386,7 @@ func TestLoadIndexes(t *testing.T) {
 	assert.NoError(t, err)
 	defer os.RemoveAll(testDir)
 
-	var db DB
+	var db *Bitcask
 
 	t.Run("Setup", func(t *testing.T) {
 		db, err = Open(testDir)
@@ -414,7 +414,7 @@ func TestReIndex(t *testing.T) {
 
 	t.Run("Setup", func(t *testing.T) {
 		var (
-			db  DB
+			db  *Bitcask
 			err error
 		)
 
@@ -452,7 +452,7 @@ func TestReIndex(t *testing.T) {
 
 	t.Run("Reopen", func(t *testing.T) {
 		var (
-			db  DB
+			db  *Bitcask
 			err error
 		)
 
@@ -480,7 +480,7 @@ func TestReIndexDeletedKeys(t *testing.T) {
 
 	t.Run("Setup", func(t *testing.T) {
 		var (
-			db  DB
+			db  *Bitcask
 			err error
 		)
 
@@ -526,7 +526,7 @@ func TestReIndexDeletedKeys(t *testing.T) {
 
 	t.Run("Reopen", func(t *testing.T) {
 		var (
-			db  DB
+			db  *Bitcask
 			err error
 		)
 
@@ -552,7 +552,7 @@ func TestSync(t *testing.T) {
 	testDir, err := os.MkdirTemp("", "bitcask")
 	assert.NoError(t, err)
 
-	var db DB
+	var db *Bitcask
 
 	t.Run("Open", func(t *testing.T) {
 		db, err = Open(testDir, WithSyncWrites(true))
@@ -575,7 +575,7 @@ func TestMaxKeySize(t *testing.T) {
 	testDir, err := os.MkdirTemp("", "bitcask")
 	assert.NoError(t, err)
 
-	var db DB
+	var db *Bitcask
 
 	t.Run("Open", func(t *testing.T) {
 		db, err = Open(testDir, WithMaxKeySize(16))
@@ -595,7 +595,7 @@ func TestMaxValueSize(t *testing.T) {
 	testDir, err := os.MkdirTemp("", "bitcask")
 	assert.NoError(t, err)
 
-	var db DB
+	var db *Bitcask
 
 	t.Run("Open", func(t *testing.T) {
 		db, err = Open(testDir, WithMaxValueSize(16))
@@ -613,7 +613,7 @@ func TestMaxValueSize(t *testing.T) {
 
 func TestStats(t *testing.T) {
 	var (
-		db  DB
+		db  *Bitcask
 		err error
 	)
 
@@ -659,7 +659,7 @@ func TestStats(t *testing.T) {
 
 func TestStatsError(t *testing.T) {
 	var (
-		db  DB
+		db  *Bitcask
 		err error
 	)
 
@@ -860,7 +860,7 @@ func TestFileFileModeBeforeUmask(t *testing.T) {
 
 func TestMaxDatafileSize(t *testing.T) {
 	var (
-		db  DB
+		db  *Bitcask
 		err error
 	)
 
@@ -912,7 +912,7 @@ func TestMaxDatafileSize(t *testing.T) {
 
 func TestMerge(t *testing.T) {
 	var (
-		db  DB
+		db  *Bitcask
 		err error
 	)
 
@@ -1043,7 +1043,7 @@ func TestOpenErrors(t *testing.T) {
 
 func TestConcurrent(t *testing.T) {
 	var (
-		db  DB
+		db  *Bitcask
 		err error
 	)
 
@@ -1209,7 +1209,7 @@ func TestScan(t *testing.T) {
 	testDir, err := os.MkdirTemp("", "bitcask")
 	assert.NoError(t, err)
 
-	var db DB
+	var db *Bitcask
 
 	t.Run("Setup", func(t *testing.T) {
 		t.Run("Open", func(t *testing.T) {
@@ -1259,7 +1259,7 @@ func TestRange(t *testing.T) {
 	testDir, err := os.MkdirTemp("", "bitcask")
 	assert.NoError(t, err)
 
-	var db DB
+	var db *Bitcask
 
 	t.Run("Setup", func(t *testing.T) {
 		t.Run("Open", func(t *testing.T) {

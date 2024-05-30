@@ -12,7 +12,7 @@ type Stats struct {
 
 // Stats returns statistics about the database including the number of
 // data files, keys and overall size on disk of the data
-func (b *bitcask) Stats() (stats Stats, err error) {
+func (b *Bitcask) Stats() (stats Stats, err error) {
 	if stats.Size, err = internal.DirSize(b.path); err != nil {
 		return
 	}

@@ -14,7 +14,7 @@ func TestList(t *testing.T) {
 	assert.NoError(err)
 
 	var (
-		db DB
+		db *Bitcask
 		l  *List
 	)
 

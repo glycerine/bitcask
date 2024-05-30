@@ -24,7 +24,38 @@ import (
 
 const lockfile = "lock"
 
-type bitcask struct {
+// Key is a slice of bytes that represents a key in a key/value pair
+type Key []byte
+
+// Value is a slice of bytes that represents a value in key/value pair
+type Value []byte
+
+// Item is a single key/value pair
+type Item struct {
+	key   Key
+	value Value
+}
+
+// Key returns the key
+func (i *Item) Key() Key { return i.key }
+
+// Value returns the value
+func (i *Item) Value() Value { return i.value }
+
+// KeySize returns the size of the key
+func (i *Item) KeySize() int { return len(i.key) }
+
+// ValueSize returns the value of the value
+func (i *Item) ValueSize() int { return len(i.value) }
+
+// String implements the fmt.Stringer interface and returns a representation of a key
+func (i *Item) String() string { return fmt.Sprintf("key=%q", i.key) }
+
+// KeyFunc is a function that takes a key and performs some operation on it possibly returning an error
+type KeyFunc func(Key) error
+
+// Bitcask ...
+type Bitcask struct {
 	mu        sync.RWMutex
 	flock     *flock.Flock
 	config    *config.Config
@@ -41,7 +72,7 @@ type bitcask struct {
 // Close closes the database and removes the lock. It is important to call
 // Close() as this is the only way to cleanup the lock held by the open
 // database.
-func (b *bitcask) Close() error {
+func (b *Bitcask) Close() error {
 	// Acquire an exclusive write lock as we're closing the database now.
 	b.mu.Lock()
 	defer func() {
@@ -57,7 +88,7 @@ func (b *bitcask) Close() error {
 	return b.close()
 }
 
-func (b *bitcask) close() error {
+func (b *Bitcask) close() error {
 	if !b.current.Readonly() {
 		if err := b.saveIndexes(); err != nil {
 			return err
@@ -79,7 +110,7 @@ func (b *bitcask) close() error {
 }
 
 // Sync flushes all buffers to disk ensuring all data is written
-func (b *bitcask) Sync() error {
+func (b *Bitcask) Sync() error {
 	b.mu.RLock()
 	if b.current.Readonly() {
 		b.mu.RUnlock()
@@ -95,7 +126,7 @@ func (b *bitcask) Sync() error {
 }
 
 // Readonly returns true if the database is currently opened in readonly mode, false otherwise
-func (b *bitcask) Readonly() bool {
+func (b *Bitcask) Readonly() bool {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
 
@@ -103,22 +134,22 @@ func (b *bitcask) Readonly() bool {
 }
 
 // Get fetches value for a key
-func (b *bitcask) Get(key Key) (Value, error) {
+func (b *Bitcask) Get(key Key) (Value, error) {
 	return b.Transaction().Get(key)
 }
 
 // GetReader fetches value for a key and returns an io.ReadSeeker
-func (b *bitcask) GetReader(key Key) (io.ReadSeeker, error) {
+func (b *Bitcask) GetReader(key Key) (io.ReadSeeker, error) {
 	return b.Transaction().GetReader(key)
 }
 
 // Has returns true if the key exists in the database, false otherwise.
-func (b *bitcask) Has(key Key) bool {
+func (b *Bitcask) Has(key Key) bool {
 	return b.Transaction().Has(key)
 }
 
 // Put stores the key and value in the database.
-func (b *bitcask) Put(key Key, value Value) error {
+func (b *Bitcask) Put(key Key, value Value) error {
 	b.mu.RLock()
 	if b.current.Readonly() {
 		b.mu.RUnlock()
@@ -137,7 +168,7 @@ func (b *bitcask) Put(key Key, value Value) error {
 }
 
 // Delete deletes the named key.
-func (b *bitcask) Delete(key Key) error {
+func (b *Bitcask) Delete(key Key) error {
 	tx := b.Transaction()
 	defer tx.Discard()
 
@@ -151,7 +182,7 @@ func (b *bitcask) Delete(key Key) error {
 // Scan performs a prefix scan of keys matching the given prefix and calling
 // the function `f` with the keys found. If the function returns an error
 // no further keys are processed and the first error is returned.
-func (b *bitcask) Scan(prefix Key, f KeyFunc) (err error) {
+func (b *Bitcask) Scan(prefix Key, f KeyFunc) (err error) {
 	return b.Transaction().Scan(prefix, f)
 }
 
@@ -159,12 +190,12 @@ func (b *bitcask) Scan(prefix Key, f KeyFunc) (err error) {
 // start key and end key and calling the function `f` with the keys found.
 // If the function returns an error no further keys are processed and the
 // first error returned.
-func (b *bitcask) Range(start, end Key, f KeyFunc) (err error) {
+func (b *Bitcask) Range(start, end Key, f KeyFunc) (err error) {
 	return b.Transaction().Range(start, end, f)
 }
 
 // Len returns the total number of keys in the database
-func (b *bitcask) Len() int {
+func (b *Bitcask) Len() int {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
 
@@ -174,11 +205,11 @@ func (b *bitcask) Len() int {
 // ForEach iterates over all keys in the database calling the function `f` for
 // each key. If the function returns an error, no further keys are processed
 // and the error is returned.
-func (b *bitcask) ForEach(f KeyFunc) (err error) {
+func (b *Bitcask) ForEach(f KeyFunc) (err error) {
 	return b.Transaction().ForEach(f)
 }
 
-func (b *bitcask) read(key []byte) (internal.Entry, error) {
+func (b *Bitcask) read(key []byte) (internal.Entry, error) {
 	var df data.Datafile
 
 	b.mu.RLock()
@@ -208,7 +239,7 @@ func (b *bitcask) read(key []byte) (internal.Entry, error) {
 	return e, nil
 }
 
-func (b *bitcask) maybeRotate() error {
+func (b *Bitcask) maybeRotate() error {
 	size := b.current.Size()
 	if size < int64(b.config.MaxDatafileSize) {
 		return nil
@@ -236,7 +267,7 @@ func (b *bitcask) maybeRotate() error {
 }
 
 // closeCurrentFile closes current datafile and makes it read only.
-func (b *bitcask) closeCurrentFile() error {
+func (b *Bitcask) closeCurrentFile() error {
 	if err := b.current.Close(); err != nil {
 		return err
 	}
@@ -257,7 +288,7 @@ func (b *bitcask) closeCurrentFile() error {
 }
 
 // openNewWriteableFile opens new datafile for writing data
-func (b *bitcask) openNewWriteableFile() error {
+func (b *Bitcask) openNewWriteableFile() error {
 	id := b.current.FileID() + 1
 	current, err := data.NewOnDiskDatafile(
 		b.path, id, false,
@@ -274,7 +305,7 @@ func (b *bitcask) openNewWriteableFile() error {
 
 // reopen reloads a bitcask object with index and datafiles
 // caller of this method should take care of locking
-func (b *bitcask) reopen(readonly bool) error {
+func (b *Bitcask) reopen(readonly bool) error {
 	datafiles, lastID, err := loadDatafiles(
 		b.path,
 		b.config.MaxKeySize,
@@ -309,7 +340,7 @@ func (b *bitcask) reopen(readonly bool) error {
 // Merge merges all datafiles in the database. Old keys are squashed
 // and deleted keys removes. Duplicate key/value pairs are also removed.
 // Call this function periodically to reclaim disk space.
-func (b *bitcask) Merge() error {
+func (b *Bitcask) Merge() error {
 	b.mu.Lock()
 
 	if b.current.Readonly() {
@@ -439,7 +470,7 @@ func (b *bitcask) Merge() error {
 // Open opens the database at the given path with optional options.
 // Options can be provided with the `WithXXX` functions that provide
 // configuration options as functions.
-func Open(path string, options ...Option) (DB, error) {
+func Open(path string, options ...Option) (*Bitcask, error) {
 	var (
 		cfg  *config.Config
 		err  error
@@ -471,7 +502,7 @@ func Open(path string, options ...Option) (DB, error) {
 		return nil, &ErrBadMetadata{err}
 	}
 
-	db := &bitcask{
+	db := &Bitcask{
 		flock:    flock.New(filepath.Join(path, lockfile)),
 		config:   cfg,
 		options:  options,
@@ -514,11 +545,11 @@ func Open(path string, options ...Option) (DB, error) {
 }
 
 // Path returns the database path
-func (b *bitcask) Path() string { return b.path }
+func (b *Bitcask) Path() string { return b.path }
 
 // Backup copies db directory to given path
 // it creates path if it does not exist
-func (b *bitcask) Backup(path string) error {
+func (b *Bitcask) Backup(path string) error {
 	if !internal.Exists(path) {
 		if err := os.MkdirAll(path, b.config.DirMode); err != nil {
 			return err
@@ -528,12 +559,12 @@ func (b *bitcask) Backup(path string) error {
 }
 
 // saveIndex saves index currently in memory to disk
-func (b *bitcask) saveIndexes() error {
+func (b *Bitcask) saveIndexes() error {
 	return b.indexer.Save(b.trie, filepath.Join(b.path, "index"))
 }
 
 // saveMetadata saves metadata into disk
-func (b *bitcask) saveMetadata() error {
+func (b *Bitcask) saveMetadata() error {
 	return b.metadata.Save(filepath.Join(b.path, "meta.json"), b.config.FileMode)
 }
 
@@ -582,7 +613,7 @@ func getSortedDatafiles(datafiles map[int]data.Datafile) []data.Datafile {
 
 // loadIndexes loads index from disk to memory. If index is not available or partially available (last bitcask process crashed)
 // then it iterates over last datafile and construct index
-func loadIndexes(b *bitcask, dataFiles map[int]data.Datafile, _ int) (*iradix.Tree[internal.Item], error) {
+func loadIndexes(b *Bitcask, dataFiles map[int]data.Datafile, _ int) (*iradix.Tree[internal.Item], error) {
 	t, err := b.indexer.Load(filepath.Join(b.path, "index"), b.config.MaxKeySize)
 	if err != nil {
 		return loadIndexFromDatafiles(dataFiles)

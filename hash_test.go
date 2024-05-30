@@ -14,7 +14,7 @@ func TestHash(t *testing.T) {
 	assert.NoError(err)
 
 	var (
-		db DB
+		db *Bitcask
 		h  *Hash
 	)
 

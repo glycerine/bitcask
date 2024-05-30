@@ -11,7 +11,7 @@ func TestTransaction(t *testing.T) {
 	testDir, err := os.MkdirTemp("", "bitcask")
 	assert.NoError(t, err)
 
-	var db DB
+	var db *Bitcask
 
 	t.Run("Setup", func(t *testing.T) {
 		t.Run("Open", func(t *testing.T) {
