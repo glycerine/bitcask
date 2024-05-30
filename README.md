@@ -15,6 +15,7 @@ Table of Contents:
     * [Features](#features)
     * [Migrating from Bitcask v1](#migrating-from-bitcask-v1)
     * [Is Bitcask right for my project?](#is-bitcask-right-for-my-project)
+    * [Transactions](#transactions)
     * [Development](#development)
     * [Install](#install)
     * [Usage (library)](#usage-library)
@@ -36,7 +37,7 @@ Table of Contents:
 * Builtin Redis-compatible server (`bitcaskd`)
 * Predictable read/write performance
 * High throughput (See: [Performance](README.md#Performance) )
-* Full Transactions support
+* Full Transactions support (ACID)
 * Low latency
 
 ## Migrating from Bitcask v1
@@ -76,8 +77,9 @@ type Store struct {
 
 ## Is Bitcask right for my project?
 
-__NOTE__: Please read this carefully to identify whether using Bitcask is
-          suitable for your needs.
+> [!NOTE]
+> Please read this carefully to identify whether using Bitcask is
+> suitable for your needs.
 
 `bitcask` is a **great fit** for:
 
@@ -111,32 +113,34 @@ __NOTE__: Please read this carefully to identify whether using Bitcask is
   or [LevelDB](https://github.com/syndtr/goleveldb) if you intend to store a
   large quantity of key/value pairs.
 
-> Note however that storing large amounts of data in terms of value(s) is
+> [!NOTE]
+> However that storing large amounts of data in terms of value(s) is
 > totally fine. In other wise thousands to millions of keys with large values
 > will work just fine.
 
-- Write intensive workloads. Due to the [Bitcask design](https://riak.com/assets/bitcask-intro.pdf?source=post_page---------------------------)
-  heavy write workloads that lots of key/value pairs will over time cause
-  problems like "Too many open files" (#193) errors to occur. This can be mitigated by
-  periodically compacting the data files by issuing a `.Merge()` operation however
-  if key/value pairs do not change or are never deleted, as-in only new key/value
-  pairs are ever written this will have no effect. Eventually you will run out
-  of file descriptors!
-
+- Write intensive workloads. Bitcask is an embedded key/value store designed for handling write-intensive workloads. However, frequent write operations leading to a large number of new key-value pairs over time can result in issues like "Too many open files" (#193) errors due to the creation of numerous data files. These problems can be mitigated by periodically compacting the data through issuing a `.Merge()` operation. Additionally, increasing the maximum value size with the `MaxDatafileSize()` option can help alleviate these issues. However, if key-value pairs remain unchanged or are never deleted, leading to an accumulation of new pairs without any modifications, this approach will not prevent the eventual exhaustion of available file descriptors. Example: With a `MaxDatafileSize(1<<30)` (1GB) and a file descriptor limit of 1M (million) files, you'd end up storing 1PB (Petabytes) of data, assuming a single machine can even handle this.
+  
 > You should consider your read/write workloads carefully and ensure you set
 > appropriate file descriptor limits with `ulimit -n` that suit your needs.
+
+## Transactions
+
+Bitcask supports transactions with ACID semantics. A call to `Txn()` returns a
+new transaction that is a snapshot of the current trie of keys. Keys written to
+a transaction are committed as a single batch operation. A transaction is not
+thread safe and should only be used by a single goroutine.
 
 ## Development
 
 ```sh
-$ git clone https://git.mills.io/prologic/bitcask.git
-$ make
+git clone https://git.mills.io/prologic/bitcask.git
+make
 ```
 
 ## Install
 
 ```sh
-$ go get go.mills.io/bitcask/v2
+go get go.mills.io/bitcask/v2
 ```
 
 ## Usage (library)
@@ -144,7 +148,7 @@ $ go get go.mills.io/bitcask/v2
 Install the package into your project:
 
 ```sh
-$ go get go.mills.io/bitcask/v2
+go get go.mills.io/bitcask/v2
 ```
 
 ```go
@@ -183,14 +187,15 @@ The default are designed for high performance in mind with recovery on startup.
 
 Any of these options can be changed with any of the `WithXXX(...)` options.
 
-> [!NOTE]: If you require better reliability over performance, please enable synchronous writes
-with the `WithSyncWrites(true)`.
+> [!NOTE]
+> If you require better reliability over performance,
+> please enable synchronous writes with the `WithSyncWrites(true)`.
 
 ## Usage (tool)
 
 ```sh
-$ bitcask -p /tmp/db set Hello World
-$ bitcask -p /tmp/db get Hello
+bitcask -p /tmp/db set Hello World
+bitcask -p /tmp/db get Hello
 World
 ```
 
@@ -199,14 +204,14 @@ World
 There is also a builtin very  simple Redis-compatible server called `bitcaskd`:
 
 ```sh
-$ ./bitcaskd ./tmp
+./bitcaskd ./tmp
 INFO[0000] starting bitcaskd v0.0.7@146f777              bind=":6379" path=./tmp
 ```
 
 Example session:
 
 ```sh
-$ telnet localhost 6379
+telnet localhost 6379
 Trying ::1...
 Connected to localhost.
 Escape character is '^]'.
@@ -231,14 +236,14 @@ Connection closed by foreign host.
 You can also use the [Bitcask Docker Image](https://cloud.docker.com/u/prologic/repository/docker/prologic/bitcask):
 
 ```sh
-$ docker pull prologic/bitcask
-$ docker run -d -p 6379:6379 prologic/bitcask
+docker pull prologic/bitcask
+docker run -d -p 6379:6379 prologic/bitcask
 ```
 
 ## Performance
 
 ```sh
-$ make bench
+make bench
 ...
 
 BenchmarkGet/128B-10             1029229              1191 ns/op         107.46 MB/s        4864 B/op         14 allocs/op
