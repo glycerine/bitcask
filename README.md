@@ -115,13 +115,8 @@ type Store struct {
 
 > [!NOTE]
 > However that storing large amounts of data in terms of value(s) is
-> totally fine. In other wise thousands to millions of keys with large values
+> totally fine. In other words, thousands to millions of keys with large values
 > will work just fine.
-
-- Write intensive workloads. Bitcask is an embedded key/value store designed for handling write-intensive workloads. However, frequent write operations leading to a large number of new key-value pairs over time can result in issues like "Too many open files" (#193) errors due to the creation of numerous data files. These problems can be mitigated by periodically compacting the data through issuing a `.Merge()` operation. Additionally, increasing the maximum value size with the `MaxDatafileSize()` option can help alleviate these issues. However, if key-value pairs remain unchanged or are never deleted, leading to an accumulation of new pairs without any modifications, this approach will not prevent the eventual exhaustion of available file descriptors. Example: With a `MaxDatafileSize(1<<30)` (1GB) and a file descriptor limit of 1M (million) files, you'd end up storing 1PB (Petabytes) of data, assuming a single machine can even handle this.
-  
-> You should consider your read/write workloads carefully and ensure you set
-> appropriate file descriptor limits with `ulimit -n` that suit your needs.
 
 ## Transactions
 
@@ -190,6 +185,11 @@ Any of these options can be changed with any of the `WithXXX(...)` options.
 > [!NOTE]
 > If you require better reliability over performance,
 > please enable synchronous writes with the `WithSyncWrites(true)`.
+
+Bitcask is an embedded key/value store designed for handling write-intensive workloads. However, frequent write operations leading to a large number of new key-value pairs over time can result in issues like "Too many open files" (#193) errors due to the creation of numerous data files. These problems can be mitigated by periodically compacting the data through issuing a `.Merge()` operation, increasing the maximum value size with the `MaxDatafileSize()` option, and increasing the process file descriptor limit. Example: With a `MaxDatafileSize(1<<30)` (1GB) and a file descriptor limit of 1M (million) files, you are able to store up to 1PB (Petabytes) of (compacted) data before you hit "Too many open files", assuming a single machine can even handle this.
+
+> You should consider your read/write workloads carefully and ensure you set
+> appropriate file descriptor limits with `ulimit -n` that suit your needs.
 
 ## Usage (tool)
 
