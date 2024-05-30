@@ -107,6 +107,11 @@ func (b *bitcask) Get(key Key) (Value, error) {
 	return b.Transaction().Get(key)
 }
 
+// GetReader fetches value for a key and returns an io.ReadSeeker
+func (b *bitcask) GetReader(key Key) (io.ReadSeeker, error) {
+	return b.Transaction().GetReader(key)
+}
+
 // Has returns true if the key exists in the database, false otherwise.
 func (b *bitcask) Has(key Key) bool {
 	return b.Transaction().Has(key)

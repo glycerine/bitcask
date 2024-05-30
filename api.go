@@ -2,6 +2,7 @@ package bitcask
 
 import (
 	"fmt"
+	"io"
 
 	"go.mills.io/bitcask/v2/internal"
 )
@@ -71,6 +72,7 @@ type Transaction interface {
 type Keys interface {
 	Has(Key) bool
 	Get(Key) (Value, error)
+	GetReader(Key) (io.ReadSeeker, error)
 	Delete(Key) error
 	Put(Key, Value) error
 }

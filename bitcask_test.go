@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"io"
 	"io/ioutil"
 	"os"
 	"path/filepath"
@@ -1364,6 +1365,22 @@ func TestTransactions(t *testing.T) {
 	val, err := txn.Get(Key("foo"))
 	require.NoError(t, err)
 	assert.EqualValues(t, "bar", val)
+}
+
+func TestReader(t *testing.T) {
+	testDir, err := os.MkdirTemp("", "bitcask")
+	assert.NoError(t, err)
+
+	db, err := Open(testDir, WithMaxValueSize(1<<24))
+	assert.NoError(t, err)
+	defer db.Close()
+
+	require.NoError(t, db.Put(Key("foo"), RandomValue(1<<20)))
+
+	r, err := db.GetReader(Key("foo"))
+	require.NoError(t, err)
+	_, err = io.ReadAll(r)
+	require.NoError(t, err)
 }
 
 func TestLockingAfterMerge(t *testing.T) {

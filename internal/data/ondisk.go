@@ -1,6 +1,7 @@
 package data
 
 import (
+	"io"
 	"os"
 	"sync"
 
@@ -30,6 +31,10 @@ func (df *onDiskDatafile) FileID() int {
 
 func (df *onDiskDatafile) Name() string {
 	return df.r.Name()
+}
+
+func (df *onDiskDatafile) Reader() io.ReaderAt {
+	return df.r
 }
 
 func (df *onDiskDatafile) Close() error {

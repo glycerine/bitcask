@@ -3,6 +3,7 @@ package data
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -29,6 +30,7 @@ type Datafile interface {
 	Name() string
 	Close() error
 	CloseWriter() error
+	Reader() io.ReaderAt
 	Sync() error
 	Size() int64
 	Read() (internal.Entry, int64, error)

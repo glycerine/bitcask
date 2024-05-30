@@ -3,6 +3,7 @@ package bitcask
 import (
 	"bytes"
 	"hash/crc32"
+	"io"
 	"log"
 
 	"github.com/abcum/lcp"
@@ -50,6 +51,10 @@ func (t *transaction) Get(key Key) (Value, error) {
 	return e.Value, nil
 }
 
+func (t *transaction) GetReader(key Key) (io.ReadSeeker, error) {
+	return t.getReader(key)
+}
+
 func (t *transaction) get(key []byte) (internal.Entry, error) {
 	var df data.Datafile
 
@@ -79,6 +84,27 @@ func (t *transaction) get(key []byte) (internal.Entry, error) {
 	}
 
 	return e, nil
+}
+
+func (t *transaction) getReader(key []byte) (io.ReadSeeker, error) {
+	var df data.Datafile
+
+	item, found := t.trie.Root().Get(key)
+
+	if !found {
+		return nil, ErrKeyNotFound
+	}
+
+	switch item.FileID {
+	case t.current.FileID():
+		df = t.current
+	case t.previous.FileID():
+		df = t.previous
+	default:
+		df = t.datafiles[item.FileID]
+	}
+
+	return io.NewSectionReader(df.Reader(), item.Offset, item.Size), nil
 }
 
 func (t *transaction) Delete(key Key) error {

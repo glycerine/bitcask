@@ -2,6 +2,7 @@ package data
 
 import (
 	"fmt"
+	"io"
 	"sync"
 
 	"github.com/mattetti/filebuffer"
@@ -28,6 +29,10 @@ func (df *inMemoryDatafile) FileID() int {
 
 func (df *inMemoryDatafile) Name() string {
 	return fmt.Sprintf("in-memory-%d", df.id)
+}
+
+func (df *inMemoryDatafile) Reader() io.ReaderAt {
+	return df.buf
 }
 
 func (df *inMemoryDatafile) Close() error {
