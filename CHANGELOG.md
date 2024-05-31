@@ -1,6 +1,15 @@
 
+<a name="v2.0.8"></a>
+## [v2.0.8](https://go.mills.io/bitcask/v2/compare/v2.0.7...v2.0.8) (2024-05-31)
+
+### Bug Fixes
+
+* Fix docker image
+* Fix migration docs
+
+
 <a name="v2.0.7"></a>
-## [v2.0.7](https://go.mills.io/bitcask/v2/compare/v2.0.6...v2.0.7) (2024-05-30)
+## [v2.0.7](https://go.mills.io/bitcask/v2/compare/v2.0.6...v2.0.7) (2024-05-31)
 
 ### Bug Fixes
 
@@ -12,6 +21,10 @@
 
 * Add support for returning an io.ReadSeeker (#264)
 * Add README badges for Build and Test workflows
+
+### Updates
+
+* Update CHANGELOG for v2.0.7
 
 
 <a name="v2.0.6"></a>
