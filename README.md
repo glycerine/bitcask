@@ -54,17 +54,7 @@ import (
 )
 ```
 
-- `*bitcask.Bitcask` has been replaced with an interface called `bitcask.DB`.
-Please update your code as follows:
-
-```diff
-type Store struct {
--  db *bitcask.Bitcask
-+  db bitcask.DB
-}
-```
-
-- `WithSync(true)` was changed to `WithSyncWrites(true)`
+- `WithSync(true)` was renamed to `WithSyncWrites(true)`
 
 - Iterators that take a `bitcask.KeyFunc` as input now use `bitcask.Key` as the type for keys rather than `[] byte]`.
 
@@ -74,6 +64,8 @@ type Store struct {
   //
 })
 ```
+
+- `Fold()` was renamed to `ForEach()` (_see other changes above_)
 
 ## Is Bitcask right for my project?
 

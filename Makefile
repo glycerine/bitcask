@@ -1,12 +1,25 @@
 .PHONY: dev build generate install image release profile bench test clean setup
 
 CGO_ENABLED=0
-VERSION=$(shell git describe --abbrev=0 --tags)
-COMMIT=$(shell git rev-parse --short HEAD)
+VERSION=$(shell git describe --abbrev=0 --tags 2>/dev/null || echo "$VERSION")
+COMMIT=$(shell git rev-parse --short HEAD || echo "$COMMIT")
 BUILD=$(shell git show -s --pretty=format:%cI)
 GOCMD=go
 
 DESTDIR=/usr/local/bin
+
+ifeq ($(LOCAL), 1)
+IMAGE := r.mills.io/prologic/bitcask
+TAG := dev
+else
+ifeq ($(BRANCH), main)
+IMAGE := prologic/bitcask
+TAG := latest
+else
+IMAGE := prologic/bitcask
+TAG := dev
+endif
+endif
 
 all: dev
 
@@ -32,12 +45,19 @@ install: build
 	@install -D -m 755 bitcaskd $(DESTDIR)/bitcaskd
 
 ifeq ($(PUBLISH), 1)
-image:
-	@docker build --build-arg VERSION="$(VERSION)" --build-arg COMMIT="$(COMMIT)" -t prologic/bitcask .
-	@docker push prologic/bitcask
+image: generate ## Build the Docker image
+	@docker buildx build \
+		--build-arg VERSION="$(VERSION)" \
+		--build-arg COMMIT="$(COMMIT)" \
+		--build-arg BUILD="$(BUILD)" \
+		--platform linux/amd64,linux/arm64 --push -t $(IMAGE):$(TAG) .
 else
-image:
-	@docker build --build-arg VERSION="$(VERSION)" --build-arg COMMIT="$(COMMIT)" -t prologic/bitcask .
+image: generate
+	@docker build  \
+		--build-arg VERSION="$(VERSION)" \
+		--build-arg COMMIT="$(COMMIT)" \
+		--build-arg BUILD="$(BUILD)" \
+		-t $(IMAGE):$(TAG) .
 endif
 
 release:
