@@ -21,9 +21,6 @@ func defaultBatchOptions(cfg *config.Config) *batchOptions {
 	}
 }
 
-// BatchOption ...
-type BatchOption func(b *Batch)
-
 // Batch ...
 type Batch struct {
 	db      *Bitcask
@@ -32,12 +29,14 @@ type Batch struct {
 	opts    *batchOptions
 }
 
+// Clear clears the batch
 func (b *Batch) Clear() {
 	b.mu.Lock()
 	b.entries = nil
 	b.mu.Unlock()
 }
 
+// Entries returns all the entries in the batch
 func (b *Batch) Entries() []internal.Entry {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
@@ -45,6 +44,7 @@ func (b *Batch) Entries() []internal.Entry {
 	return b.entries
 }
 
+// Delete deletes a key from the batch
 func (b *Batch) Delete(key Key) (internal.Entry, error) {
 	entry := internal.NewEntry(key, Value(nil))
 
@@ -55,6 +55,7 @@ func (b *Batch) Delete(key Key) (internal.Entry, error) {
 	return entry, nil
 }
 
+// Put writes a new key/value to the batch
 func (b *Batch) Put(key Key, value Value) (internal.Entry, error) {
 	if len(key) == 0 {
 		return internal.Entry{}, ErrEmptyKey
@@ -75,19 +76,14 @@ func (b *Batch) Put(key Key, value Value) (internal.Entry, error) {
 	return entry, nil
 }
 
-func (b *Bitcask) Batch(opts ...BatchOption) *Batch {
-	batch := &Batch{
-		db:   b,
-		opts: defaultBatchOptions(b.config),
-	}
-
-	for _, opt := range opts {
-		opt(batch)
-	}
-
-	return batch
+// Batch returns a new batch that allows multiple keys to be deleted and written
+// in a single operation.
+func (b *Bitcask) Batch() *Batch {
+	return &Batch{db: b, opts: defaultBatchOptions(b.config)}
 }
 
+// WriteBatch writes the batch to the database. The batch is not cleared when
+// the write has completed, so call Clear() to reset the batch if needed.
 func (b *Bitcask) WriteBatch(batch *Batch) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
