@@ -17,6 +17,12 @@ COPY go.sum .
 # Copy sources
 COPY *.go ./
 COPY ./internal/*.go ./internal/
+COPY ./internal/codec/*.go ./internal/codec/
+COPY ./internal/config/*.go ./internal/config/
+COPY ./internal/data/*.go ./internal/data/
+COPY ./internal/index/*.go ./internal/index/
+COPY ./internal/metadata/*.go ./internal/metadata/
+COPY ./cmd/bitcask/*.go ./cmd/bitcask/
 COPY ./cmd/bitcaskd/*.go ./cmd/bitcaskd/
 
 ARG VERSION="0.0.0"

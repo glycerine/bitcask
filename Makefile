@@ -27,7 +27,7 @@ dev: build
 	@./bitcask --version
 	@./bitcaskd --version
 
-build: clean generate
+build: generate
 	@$(GOCMD) build \
 		-tags "netgo static_build" -installsuffix netgo \
 		-ldflags "-w -X $(shell go list)/internal.Version=$(VERSION) -X $(shell go list)/internal.Commit=$(COMMIT) -X $(shell go list)/internal.Build=$(BUILD)" \
