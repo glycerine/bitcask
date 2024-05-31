@@ -1,4 +1,19 @@
 
+<a name="v2.0.7"></a>
+## [v2.0.7](https://go.mills.io/bitcask/v2/compare/v2.0.6...v2.0.7) (2024-05-30)
+
+### Bug Fixes
+
+* Fix README and clarify some confusing points (#265)
+* Fix transaction bug (#263)
+* Fix workflow badges in README
+
+### Features
+
+* Add support for returning an io.ReadSeeker (#264)
+* Add README badges for Build and Test workflows
+
+
 <a name="v2.0.6"></a>
 ## [v2.0.6](https://go.mills.io/bitcask/v2/compare/v2.0.5...v2.0.6) (2024-05-27)
 
@@ -12,6 +27,10 @@
 ### Features
 
 * Add better readonly support renaming WithAutoReadonly() to WithOpenReadonly() and adding a -r/--open-read-only global flag to bitcask CLI
+
+### Updates
+
+* Update CHANGELOG for v2.0.6
 
 
 <a name="v2.0.5"></a>
