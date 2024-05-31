@@ -170,7 +170,8 @@ The default options (_if none are specified_) default to a Bitcask instance with
 - Synchronous Writes: off
 - Auto Recovery: on
 
-The default are designed for high performance in mind with recovery on startup.
+The defaults are designed for high performance in mind with recovery on startup and support limits of ~16M keys
+and ~1GB of persitent storage with the default file descriptor limits on most Linux systems.
 
 Any of these options can be changed with any of the `WithXXX(...)` options.
 
