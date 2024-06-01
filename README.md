@@ -114,8 +114,19 @@ import (
 
 Bitcask supports transactions with ACID semantics. A call to `Txn()` returns a
 new transaction that is a snapshot of the current trie of keys. Keys written to
-a transaction are committed as a single batch operation. A transaction is not
-thread safe and should only be used by a single goroutine.
+a transaction are committed as a single batch operation, providing **A**tomicity.
+
+As writes are performed in the transaction, we maintain an internal cache of
+new entries written within the transaction. Thus, any follow up reads on the
+same key by this transaction would see this write.
+But, other transactions won’t, providing **I**solation and **C**onsistency.
+
+Finally **D**urability in Bitcask is guaranteed with by a write-ahead-log of the
+current datafile and further guaranteed by enabling synchronous writes with the
+`WithSyncWrites(true)` option.
+
+> [!WARNING]
+> A transaction is not thread safe and should only be used by a single goroutine.
 
 ## Development
 
