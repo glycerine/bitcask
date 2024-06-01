@@ -1,4 +1,17 @@
 
+<a name="v2.1.0"></a>
+## [v2.1.0](https://go.mills.io/bitcask/v2/compare/v2.0.8...v2.1.0) (2024-06-01)
+
+### Features
+
+* Add basic Redis-like example
+
+### Updates
+
+* Update README and clarify ACID properties (Closes #256)
+* Update README.md
+
+
 <a name="v2.0.8"></a>
 ## [v2.0.8](https://go.mills.io/bitcask/v2/compare/v2.0.7...v2.0.8) (2024-05-31)
 
@@ -6,6 +19,10 @@
 
 * Fix docker image
 * Fix migration docs
+
+### Updates
+
+* Update CHANGELOG for v2.0.8
 
 
 <a name="v2.0.7"></a>
