@@ -51,6 +51,7 @@ WORKDIR /
 # force cgo resolver
 ENV GODEBUG=netdns=cgo
 
+COPY --from=build /src/bitcask /usr/local/bin/bitcask
 COPY --from=build /src/bitcaskd /usr/local/bin/bitcaskd
 
 COPY .dockerfiles/entrypoint.sh /init
