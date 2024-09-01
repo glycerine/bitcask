@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -29,6 +30,170 @@ func newServer(bind, path string) (*server, error) {
 		bind: bind,
 		db:   db,
 	}, nil
+}
+
+func (s *server) handleIncr(cmd redcon.Command, conn redcon.Conn) {
+	if len(cmd.Args) < 2 {
+		conn.WriteError(fmt.Sprintf("ERR wrong number of arguments for %q, command", cmd.Args[0]))
+		return
+	}
+
+	key := cmd.Args[1]
+	tx := s.db.Transaction()
+	defer tx.Discard()
+
+	value, err := tx.Get(key)
+	if err != nil && err != bitcask.ErrKeyNotFound {
+		conn.WriteError(fmt.Sprintf("ERR cannot read key %q: %s", key, err))
+		return
+	}
+
+	var n int64
+	if value != nil {
+		n, err = strconv.ParseInt(string(value), 10, 64)
+		if err != nil {
+			conn.WriteError(fmt.Sprintf("ERR invalid value for key %q: %s", key, err))
+			return
+		}
+	}
+
+	if err := tx.Put(key, []byte(strconv.FormatInt(n+1, 10))); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+		return
+	}
+
+	if err := tx.Commit(); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+		return
+	}
+
+	conn.WriteString("OK")
+}
+
+func (s *server) handleIncrBy(cmd redcon.Command, conn redcon.Conn) {
+	if len(cmd.Args) < 3 {
+		conn.WriteError(fmt.Sprintf("ERR wrong number of arguments for %q, command", cmd.Args[0]))
+		return
+	}
+
+	key := cmd.Args[1]
+	by, err := strconv.ParseInt(string(cmd.Args[2]), 10, 64)
+	if err != nil {
+		conn.WriteError(fmt.Sprintf("ERR cannot parse integer %q: %s", cmd.Args[2], err))
+		return
+	}
+
+	tx := s.db.Transaction()
+	defer tx.Discard()
+
+	value, err := tx.Get(key)
+	if err != nil && err != bitcask.ErrKeyNotFound {
+		conn.WriteError(fmt.Sprintf("ERR cannot read key %q: %s", key, err))
+		return
+	}
+
+	var n int64
+	if value != nil {
+		n, err = strconv.ParseInt(string(value), 10, 64)
+		if err != nil {
+			conn.WriteError(fmt.Sprintf("ERR invalid value for key %q: %s", key, err))
+			return
+		}
+	}
+
+	if err := tx.Put(key, []byte(strconv.FormatInt(n+by, 10))); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+		return
+	}
+
+	if err := tx.Commit(); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+		return
+	}
+
+	conn.WriteString("OK")
+}
+
+func (s *server) handleDecr(cmd redcon.Command, conn redcon.Conn) {
+	if len(cmd.Args) < 2 {
+		conn.WriteError(fmt.Sprintf("ERR wrong number of arguments for %q, command", cmd.Args[0]))
+		return
+	}
+
+	key := cmd.Args[1]
+	tx := s.db.Transaction()
+	defer tx.Discard()
+
+	value, err := tx.Get(key)
+	if err != nil && err != bitcask.ErrKeyNotFound {
+		conn.WriteError(fmt.Sprintf("ERR cannot read key %q: %s", key, err))
+		return
+	}
+
+	var n int64
+	if value != nil {
+		n, err = strconv.ParseInt(string(value), 10, 64)
+		if err != nil {
+			conn.WriteError(fmt.Sprintf("ERR invalid value for key %q: %s", key, err))
+			return
+		}
+	}
+
+	if err := tx.Put(key, []byte(strconv.FormatInt(n-1, 10))); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+		return
+	}
+
+	if err := tx.Commit(); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+		return
+	}
+
+	conn.WriteString("OK")
+}
+
+func (s *server) handleDecrBy(cmd redcon.Command, conn redcon.Conn) {
+	if len(cmd.Args) < 3 {
+		conn.WriteError(fmt.Sprintf("ERR wrong number of arguments for %q, command", cmd.Args[0]))
+		return
+	}
+
+	key := cmd.Args[1]
+	by, err := strconv.ParseInt(string(cmd.Args[2]), 10, 64)
+	if err != nil {
+		conn.WriteError(fmt.Sprintf("ERR cannot parse integer %q: %s", cmd.Args[2], err))
+		return
+	}
+
+	tx := s.db.Transaction()
+	defer tx.Discard()
+
+	value, err := tx.Get(key)
+	if err != nil && err != bitcask.ErrKeyNotFound {
+		conn.WriteError(fmt.Sprintf("ERR cannot read key %q: %s", key, err))
+		return
+	}
+
+	var n int64
+	if value != nil {
+		n, err = strconv.ParseInt(string(value), 10, 64)
+		if err != nil {
+			conn.WriteError(fmt.Sprintf("ERR invalid value for key %q: %s", key, err))
+			return
+		}
+	}
+
+	if err := tx.Put(key, []byte(strconv.FormatInt(n-by, 10))); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+		return
+	}
+
+	if err := tx.Commit(); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+		return
+	}
+
+	conn.WriteString("OK")
 }
 
 func (s *server) handleSet(cmd redcon.Command, conn redcon.Conn) {
@@ -175,6 +340,14 @@ func (s *server) Run() (err error) {
 			case "quit":
 				conn.WriteString("OK")
 				conn.Close()
+			case "incr":
+				s.handleIncr(cmd, conn)
+			case "incrby":
+				s.handleIncrBy(cmd, conn)
+			case "decr":
+				s.handleDecr(cmd, conn)
+			case "decrby":
+				s.handleDecrBy(cmd, conn)
 			case "set":
 				s.handleSet(cmd, conn)
 			case "setnx":
