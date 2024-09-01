@@ -132,6 +132,13 @@ func (s *server) handleDel(cmd redcon.Command, conn redcon.Conn) {
 	}
 }
 
+func (s *server) handleSelect(_ redcon.Command, conn redcon.Conn) {
+	// bitcaskd does not support different databases. It is assumed
+	// all keys will be stored in the same database and that keys are
+	// prefixed appropriately from applications.
+	conn.WriteString("OK")
+}
+
 func (s *server) Shutdown() (err error) {
 	err = s.db.Close()
 	return
@@ -156,6 +163,8 @@ func (s *server) Run() (err error) {
 				s.handleExists(cmd, conn)
 			case "del":
 				s.handleDel(cmd, conn)
+			case "select":
+				s.handleSelect(cmd, conn)
 			default:
 				conn.WriteError("ERR unknown command '" + string(cmd.Args[0]) + "'")
 			}
