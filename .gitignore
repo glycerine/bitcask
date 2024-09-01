@@ -8,6 +8,7 @@
 
 /tmp
 /dist
+/data
 /.vscode
 /coverage.out
 

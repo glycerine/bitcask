@@ -47,6 +47,28 @@ func (s *server) handleSet(cmd redcon.Command, conn redcon.Conn) {
 	conn.WriteString("OK")
 }
 
+func (s *server) handleSetNX(cmd redcon.Command, conn redcon.Conn) {
+	if len(cmd.Args) < 3 {
+		conn.WriteError("ERR wrong number of arguments for '" + string(cmd.Args[0]) + "' command")
+		return
+	}
+
+	key := cmd.Args[1]
+
+	if s.db.Has(key) {
+		conn.WriteError(fmt.Sprintf("ERR key %q already exists", key))
+		return
+	}
+
+	value := cmd.Args[2]
+
+	if err := s.db.Put(key, value); err != nil {
+		conn.WriteString(fmt.Sprintf("ERR: %s", err))
+	}
+
+	conn.WriteString("OK")
+}
+
 func (s *server) handleGet(cmd redcon.Command, conn redcon.Conn) {
 	if len(cmd.Args) != 2 {
 		conn.WriteError("ERR wrong number of arguments for '" + string(cmd.Args[0]) + "' command")
@@ -155,6 +177,8 @@ func (s *server) Run() (err error) {
 				conn.Close()
 			case "set":
 				s.handleSet(cmd, conn)
+			case "setnx":
+				s.handleSetNX(cmd, conn)
 			case "get":
 				s.handleGet(cmd, conn)
 			case "keys":
