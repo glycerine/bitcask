@@ -57,7 +57,9 @@ func (s *server) handleIncr(cmd redcon.Command, conn redcon.Conn) {
 		}
 	}
 
-	if err := tx.Put(key, []byte(strconv.FormatInt(n+1, 10))); err != nil {
+	n++
+
+	if err := tx.Put(key, []byte(strconv.FormatInt(n, 10))); err != nil {
 		conn.WriteString(fmt.Sprintf("ERR: %s", err))
 		return
 	}
@@ -67,7 +69,7 @@ func (s *server) handleIncr(cmd redcon.Command, conn redcon.Conn) {
 		return
 	}
 
-	conn.WriteString("OK")
+	conn.WriteInt64(n)
 }
 
 func (s *server) handleIncrBy(cmd redcon.Command, conn redcon.Conn) {
@@ -101,7 +103,9 @@ func (s *server) handleIncrBy(cmd redcon.Command, conn redcon.Conn) {
 		}
 	}
 
-	if err := tx.Put(key, []byte(strconv.FormatInt(n+by, 10))); err != nil {
+	n += by
+
+	if err := tx.Put(key, []byte(strconv.FormatInt(n, 10))); err != nil {
 		conn.WriteString(fmt.Sprintf("ERR: %s", err))
 		return
 	}
@@ -111,7 +115,7 @@ func (s *server) handleIncrBy(cmd redcon.Command, conn redcon.Conn) {
 		return
 	}
 
-	conn.WriteString("OK")
+	conn.WriteInt64(n)
 }
 
 func (s *server) handleDecr(cmd redcon.Command, conn redcon.Conn) {
@@ -139,7 +143,9 @@ func (s *server) handleDecr(cmd redcon.Command, conn redcon.Conn) {
 		}
 	}
 
-	if err := tx.Put(key, []byte(strconv.FormatInt(n-1, 10))); err != nil {
+	n--
+
+	if err := tx.Put(key, []byte(strconv.FormatInt(n, 10))); err != nil {
 		conn.WriteString(fmt.Sprintf("ERR: %s", err))
 		return
 	}
@@ -149,7 +155,7 @@ func (s *server) handleDecr(cmd redcon.Command, conn redcon.Conn) {
 		return
 	}
 
-	conn.WriteString("OK")
+	conn.WriteInt64(n)
 }
 
 func (s *server) handleDecrBy(cmd redcon.Command, conn redcon.Conn) {
@@ -183,6 +189,8 @@ func (s *server) handleDecrBy(cmd redcon.Command, conn redcon.Conn) {
 		}
 	}
 
+	n -= by
+
 	if err := tx.Put(key, []byte(strconv.FormatInt(n-by, 10))); err != nil {
 		conn.WriteString(fmt.Sprintf("ERR: %s", err))
 		return
@@ -193,7 +201,7 @@ func (s *server) handleDecrBy(cmd redcon.Command, conn redcon.Conn) {
 		return
 	}
 
-	conn.WriteString("OK")
+	conn.WriteInt64(n)
 }
 
 func (s *server) handleSet(cmd redcon.Command, conn redcon.Conn) {
