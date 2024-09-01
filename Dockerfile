@@ -40,9 +40,9 @@ RUN apk --no-cache -U add su-exec shadow ca-certificates tzdata ffmpeg
 ENV PUID=1000
 ENV PGID=1000
 
-RUN addgroup -g "${PGID}" bitcaskd && \
-    adduser -D -H -G bitcaskd -h /var/empty -u "${PUID}" bitcaskd && \
-    mkdir -p /data && chown -R bitcaskd:bitcaskd /data
+RUN addgroup -g "${PGID}" bitcask && \
+    adduser -D -H -G bitcask -h /var/empty -u "${PUID}" bitcask && \
+    mkdir -p /data && chown -R bitcask:bitcask /data
 
 VOLUME /data
 
