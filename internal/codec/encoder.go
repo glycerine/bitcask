@@ -43,13 +43,13 @@ type Encoder struct {
 // Encode takes any Entry and streams it to the underlying writer.
 // Messages are framed with a key-length and value-length prefix.
 func (e *Encoder) Encode(msg internal.Entry) (int64, error) {
-	//var bufKeyValue = make([]byte, keySize+valueSize)
+	buf := bufPool.Get().([]byte)
+	defer bufPool.Put(buf)
 
-	bufKeyValue := bufPool.Get().([]byte)
-	binary.BigEndian.PutUint32(bufKeyValue[:keySize], uint32(len(msg.Key)))
-	binary.BigEndian.PutUint64(bufKeyValue[keySize:keySize+valueSize], uint64(len(msg.Value)))
+	binary.BigEndian.PutUint32(buf[:keySize], uint32(len(msg.Key)))
+	binary.BigEndian.PutUint64(buf[keySize:keySize+valueSize], uint64(len(msg.Value)))
 
-	if _, err := e.w.Write(bufKeyValue); err != nil {
+	if _, err := e.w.Write(buf); err != nil {
 		return 0, errors.Wrap(err, "failed writing key & value length prefix")
 	}
 
@@ -60,7 +60,7 @@ func (e *Encoder) Encode(msg internal.Entry) (int64, error) {
 		return 0, errors.Wrap(err, "failed writing value data")
 	}
 
-	bufChecksumSize := bufKeyValue[:checksumSize]
+	bufChecksumSize := buf[:checksumSize]
 	binary.BigEndian.PutUint32(bufChecksumSize, msg.Checksum)
 	if _, err := e.w.Write(bufChecksumSize); err != nil {
 		return 0, errors.Wrap(err, "failed writing checksum data")
