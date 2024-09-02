@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"sort"
 	"sync"
+	"sync/atomic"
 
 	"github.com/gofrs/flock"
 	iradix "github.com/hashicorp/go-immutable-radix/v2"
@@ -66,7 +67,7 @@ type Bitcask struct {
 	trie      *iradix.Tree[internal.Item]
 	indexer   index.Indexer[internal.Item]
 	metadata  *metadata.MetaData
-	isMerging bool
+	isMerging atomic.Bool
 }
 
 // Close closes the database and removes the lock. It is important to call
@@ -348,15 +349,15 @@ func (b *Bitcask) Merge() error {
 		return ErrDatabaseReadonly
 	}
 
-	if b.isMerging {
+	if b.isMerging.Load() {
 		b.mu.Unlock()
 		return ErrMergeInProgress
 	}
 
-	b.isMerging = true
+	b.isMerging.Store(true)
 	b.mu.Unlock()
 	defer func() {
-		b.isMerging = false
+		b.isMerging.Store(false)
 	}()
 	b.mu.Lock()
 	err := b.closeCurrentFile()
