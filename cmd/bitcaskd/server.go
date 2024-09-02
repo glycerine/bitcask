@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	log "github.com/sirupsen/logrus"
 	"github.com/tidwall/redcon"
@@ -20,7 +21,11 @@ type server struct {
 }
 
 func newServer(bind, path string) (*server, error) {
-	db, err := bitcask.Open(path)
+	db, err := bitcask.Open(
+		path,
+		bitcask.WithSyncWrites(false),
+		bitcask.WithMaxDatafileSize(1<<26),
+	)
 	if err != nil {
 		log.WithError(err).WithField("path", path).Error("error opening database")
 		return nil, err
@@ -380,6 +385,18 @@ func (s *server) Run() (err error) {
 		func(conn redcon.Conn, err error) {
 		},
 	)
+
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+
+	go func(t *time.Ticker) {
+		select {
+		case <-t.C:
+			if err := s.db.Sync(); err != nil {
+				log.WithError(err).Error("error syncing database")
+			}
+		}
+	}(t)
 
 	go func() {
 		signals := make(chan os.Signal, 1)
