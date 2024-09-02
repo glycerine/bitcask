@@ -39,7 +39,8 @@ func (d *Decoder) Decode(v *internal.Entry) (int64, error) {
 		return 0, errCantDecodeOnNilEntry
 	}
 
-	prefixBuf := make([]byte, keySize+valueSize)
+	prefixBuf := bufPool.Get().([]byte)
+	defer bufPool.Put(prefixBuf)
 
 	_, err := io.ReadFull(d.r, prefixBuf)
 	if err != nil {
