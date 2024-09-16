@@ -362,7 +362,7 @@ func (b *Bitcask) Merge() error {
 	b.mu.Lock()
 	err := b.closeCurrentFile()
 	if err != nil {
-		b.mu.RUnlock()
+		b.mu.Unlock()
 		return err
 	}
 	filesToMerge := make([]int, 0, len(b.datafiles))
@@ -371,7 +371,7 @@ func (b *Bitcask) Merge() error {
 	}
 	err = b.openNewWriteableFile()
 	if err != nil {
-		b.mu.RUnlock()
+		b.mu.Unlock()
 		return err
 	}
 	b.mu.Unlock()
