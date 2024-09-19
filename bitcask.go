@@ -15,12 +15,14 @@ import (
 
 	"github.com/gofrs/flock"
 	iradix "github.com/hashicorp/go-immutable-radix/v2"
+	log "github.com/sirupsen/logrus"
 
 	"go.mills.io/bitcask/v2/internal"
 	"go.mills.io/bitcask/v2/internal/config"
 	"go.mills.io/bitcask/v2/internal/data"
 	"go.mills.io/bitcask/v2/internal/index"
 	"go.mills.io/bitcask/v2/internal/metadata"
+	"go.mills.io/bitcask/v2/internal/migrations"
 )
 
 const lockfile = "lock"
@@ -468,6 +470,39 @@ func (b *Bitcask) Merge() error {
 	return b.reopen(false)
 }
 
+// checkAndUpgrade checks if DB upgrade is required
+// if yes, then applies version upgrade and saves updated config
+func checkAndUpgrade(cfg *config.Config, configPath string) error {
+	if cfg.DBVersion == CurrentDBVersion {
+		return nil
+	}
+	if cfg.DBVersion > CurrentDBVersion {
+		return ErrInvalidVersion
+	}
+
+	// for v0 to v1 upgrade, we need to append 8 null bytes after each encoded entry in datafiles
+	if cfg.DBVersion == uint32(0) && CurrentDBVersion == uint32(1) {
+		log.Info("upgrading db version (v0 -> v1), might take some time....")
+		cfg.DBVersion = CurrentDBVersion
+		return migrations.ApplyV0ToV1(filepath.Dir(configPath), cfg.MaxDatafileSize)
+	}
+
+	// for v1 to v2 upgrade, we need to drop the last 8 bytes from each encoded entry in datafiles
+	if cfg.DBVersion == uint32(1) && CurrentDBVersion == uint32(2) {
+		log.Info("upgrading db version (v1 -> v2), might take some time....")
+		cfg.DBVersion = CurrentDBVersion
+		return migrations.ApplyV1ToV2(filepath.Dir(configPath), cfg.MaxDatafileSize)
+	}
+
+	// for v0 to v2 upgrade, this is a no-op
+	if cfg.DBVersion == uint32(1) && CurrentDBVersion == uint32(2) {
+		cfg.DBVersion = CurrentDBVersion
+		return nil
+	}
+
+	return nil
+}
+
 // Open opens the database at the given path with optional options.
 // Options can be provided with the `WithXXX` functions that provide
 // configuration options as functions.
@@ -486,6 +521,10 @@ func Open(path string, options ...Option) (*Bitcask, error) {
 		}
 	} else {
 		cfg = newDefaultConfig()
+	}
+
+	if err = checkAndUpgrade(cfg, configPath); err != nil {
+		return nil, err
 	}
 
 	for _, opt := range options {

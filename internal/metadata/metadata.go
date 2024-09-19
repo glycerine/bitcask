@@ -11,7 +11,14 @@ type MetaData struct {
 	ReclaimableSpace int64 `json:"reclaimable_space"`
 }
 
+// Save the metadata to a file at the given path with the given mode.
+//
+// If mode is zero, the default file mode (0600) is used.
 func (m *MetaData) Save(path string, mode os.FileMode) error {
+	// Ensure mode is non-zero
+	if mode == 0 {
+		mode = 0600
+	}
 	return internal.SaveJSONToFile(m, path, mode)
 }
 

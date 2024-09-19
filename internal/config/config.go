@@ -3,12 +3,12 @@ package config
 
 import (
 	"encoding/json"
-	"io/ioutil"
 	"os"
 )
 
 // Config contains the bitcask configuration parameters
 type Config struct {
+	DBVersion       uint32      `json:"db_version"`
 	MaxDatafileSize uint64      `json:"max_datafile_size"`
 	MaxKeySize      uint32      `json:"max_key_size"`
 	MaxValueSize    uint64      `json:"max_value_size"`
@@ -37,16 +37,15 @@ func Load(path string) (*Config, error) {
 
 // Save saves the configuration to the provided path
 func (c *Config) Save(path string) error {
-
-	data, err := json.Marshal(c)
+	fileData, err := json.Marshal(c)
 	if err != nil {
 		return err
 	}
 
-	err = ioutil.WriteFile(path, data, c.FileMode)
-	if err != nil {
-		return err
+	fileMode := c.FileMode
+	if fileMode == 0 {
+		fileMode = 0600
 	}
 
-	return nil
+	return os.WriteFile(path, fileData, fileMode)
 }

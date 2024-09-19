@@ -12,7 +12,7 @@ const (
 
 	// DefaultPath is the default path
 	DefaultPath = "/tmp/bitcask.db"
-	
+
 	// DefaultDirMode is the default os.FileMode used when creating directories
 	DefaultDirMode = os.FileMode(0700)
 
@@ -36,6 +36,9 @@ const (
 
 	// DefaultAutoRecovery is the default auto-recovery action, if set will attempt to automatically recover the database if required
 	DefaultAutoRecovery = true
+
+	// CurrentDBVersion is the current database version
+	CurrentDBVersion = uint32(2)
 )
 
 // Option is a function that takes a config struct and modifies it
