@@ -1,4 +1,21 @@
 
+<a name="v2.1.1"></a>
+## [v2.1.1](https://go.mills.io/bitcask/v2/compare/v2.1.0...v2.1.1) (2024-09-19)
+
+### Bug Fixes
+
+* Fix bug to ensure data files are always written with a non-zero file mode
+* Fix mutex unlocking in Merge()
+* Fix data race in Merge() by using an atomic.Bool for isMerging condition
+* Fix decoder to use a buffer pool for better performance
+* Fix missing deferred call to sync.Pool.Put()
+
+### Features
+
+* Add support for migrations again (#269)
+* Add bitcask CLI to the Docker image too
+
+
 <a name="v2.1.0"></a>
 ## [v2.1.0](https://go.mills.io/bitcask/v2/compare/v2.0.8...v2.1.0) (2024-06-01)
 
@@ -8,6 +25,7 @@
 
 ### Updates
 
+* Update CHANGELOG for v2.1.0
 * Update README and clarify ACID properties (Closes #256)
 * Update README.md
 
