@@ -53,6 +53,10 @@ func NewOnDiskDatafile(path string, id int, readonly bool, maxKeySize uint32, ma
 	fn := filepath.Join(path, fmt.Sprintf(defaultDatafileFilename, id))
 
 	if !readonly {
+		// Ensure fileMode is non-zero
+		if fileMode == 0 {
+			fileMode = 0600
+		}
 		w, err = os.OpenFile(fn, os.O_WRONLY|os.O_APPEND|os.O_CREATE, fileMode)
 		if err != nil {
 			return nil, err
