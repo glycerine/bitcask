@@ -59,13 +59,16 @@ type KeyFunc func(Key) error
 
 // Bitcask ...
 type Bitcask struct {
-	mu        sync.RWMutex
-	flock     *flock.Flock
-	config    *config.Config
-	options   []Option
-	path      string
-	current   data.Datafile
-	datafiles map[int]data.Datafile
+	mu      sync.RWMutex
+	flock   *flock.Flock
+	config  *config.Config
+	options []Option
+	path    string
+	current data.Datafile
+
+	datafiles   map[int]data.Datafile
+	datafilesMu sync.RWMutex
+
 	trie      *iradix.Tree[internal.Item]
 	indexer   index.Indexer[internal.Item]
 	metadata  *metadata.MetaData
@@ -103,6 +106,8 @@ func (b *Bitcask) close() error {
 		}
 	}
 
+	b.datafilesMu.RLock()
+	defer b.datafilesMu.RUnlock()
 	for _, df := range b.datafiles {
 		if err := df.Close(); err != nil {
 			return err
@@ -226,7 +231,9 @@ func (b *Bitcask) read(key []byte) (internal.Entry, error) {
 	if item.FileID == b.current.FileID() {
 		df = b.current
 	} else {
+		b.datafilesMu.RLock()
 		df = b.datafiles[item.FileID]
+		b.datafilesMu.RUnlock()
 	}
 
 	e, err := df.ReadAt(item.Offset, item.Size)
@@ -254,7 +261,9 @@ func (b *Bitcask) maybeRotate() error {
 	}
 
 	id := b.current.FileID()
+	b.datafilesMu.Lock()
 	b.datafiles[id] = b.current
+	b.datafilesMu.Unlock()
 	current, err := data.NewOnDiskDatafile(
 		b.path, id+1, false,
 		b.config.MaxKeySize,
@@ -286,7 +295,10 @@ func (b *Bitcask) closeCurrentFile() error {
 		return err
 	}
 
+	b.datafilesMu.Lock()
+	defer b.datafilesMu.Unlock()
 	b.datafiles[id] = df
+
 	return nil
 }
 
@@ -335,6 +347,9 @@ func (b *Bitcask) reopen(readonly bool) error {
 
 	b.trie = t
 	b.current = current
+
+	b.datafilesMu.Lock()
+	defer b.datafilesMu.Unlock()
 	b.datafiles = datafiles
 
 	return nil
@@ -368,9 +383,11 @@ func (b *Bitcask) Merge() error {
 		return err
 	}
 	filesToMerge := make([]int, 0, len(b.datafiles))
+	b.datafilesMu.RLock()
 	for k := range b.datafiles {
 		filesToMerge = append(filesToMerge, k)
 	}
+	b.datafilesMu.RUnlock()
 	err = b.openNewWriteableFile()
 	if err != nil {
 		b.mu.Unlock()
@@ -606,6 +623,12 @@ func (b *Bitcask) saveIndexes() error {
 // saveMetadata saves metadata into disk
 func (b *Bitcask) saveMetadata() error {
 	return b.metadata.Save(filepath.Join(b.path, "meta.json"), b.config.FileMode)
+}
+
+func (b *Bitcask) datafilesGet(id int) data.Datafile {
+	b.datafilesMu.RLock()
+	defer b.datafilesMu.RUnlock()
+	return b.datafiles[id]
 }
 
 func loadDatafiles(path string, maxKeySize uint32, maxValueSize uint64, fileModeBeforeUmask os.FileMode) (datafiles map[int]data.Datafile, lastID int, err error) {

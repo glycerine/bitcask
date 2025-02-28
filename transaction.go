@@ -18,12 +18,11 @@ import (
 // key result in the last transaction wins strategy, and there are not versioning
 // of keys or collision detection.
 type Txn struct {
-	db        *Bitcask
-	current   data.Datafile
-	previous  data.Datafile
-	datafiles map[int]data.Datafile
-	batch     *Batch
-	trie      *iradix.Txn[internal.Item]
+	db       *Bitcask
+	current  data.Datafile
+	previous data.Datafile
+	batch    *Batch
+	trie     *iradix.Txn[internal.Item]
 }
 
 // Discard discards the transaction
@@ -74,7 +73,7 @@ func (t *Txn) get(key []byte) (internal.Entry, error) {
 	case t.previous.FileID():
 		df = t.previous
 	default:
-		df = t.datafiles[item.FileID]
+		df = t.db.datafilesGet(item.FileID)
 	}
 
 	e, err := df.ReadAt(item.Offset, item.Size)
@@ -105,7 +104,7 @@ func (t *Txn) getReader(key []byte) (io.ReadSeeker, error) {
 	case t.previous.FileID():
 		df = t.previous
 	default:
-		df = t.datafiles[item.FileID]
+		df = t.db.datafilesGet(item.FileID)
 	}
 
 	return io.NewSectionReader(df.Reader(), item.Offset, item.Size), nil
@@ -231,14 +230,12 @@ func (b *Bitcask) Transaction() *Txn {
 
 	current := data.NewInMemoryDatafile(-1, b.config.MaxKeySize, b.config.MaxValueSize)
 	previous := b.current.ReopenReadonly()
-	datafiles := b.datafiles
 
 	return &Txn{
-		db:        b,
-		current:   current,
-		previous:  previous,
-		datafiles: datafiles,
-		batch:     b.Batch(),
-		trie:      b.trie.Txn(),
+		db:       b,
+		current:  current,
+		previous: previous,
+		batch:    b.Batch(),
+		trie:     b.trie.Txn(),
 	}
 }

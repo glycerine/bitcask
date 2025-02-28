@@ -17,7 +17,10 @@ func (b *Bitcask) Stats() (stats Stats, err error) {
 		return
 	}
 
+	b.datafilesMu.RLock()
 	stats.Datafiles = len(b.datafiles)
+	b.datafilesMu.RUnlock()
+
 	stats.Keys = b.trie.Len()
 	stats.Reclaimable = b.metadata.ReclaimableSpace
 

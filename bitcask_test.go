@@ -1574,3 +1574,52 @@ func BenchmarkScan(b *testing.B) {
 		}
 	}
 }
+
+// Run multiple parallel writes & reads to ensure database is stable
+func TestStressDatafilesCollectionReadWrite(t *testing.T) {
+	testDir := t.TempDir()
+	defer os.RemoveAll(testDir)
+
+	// Setting WithMaxDatafileSize to increase the datafiles rotation rate
+	db, err := Open(filepath.Join(testDir, "bitcask.db"), WithMaxDatafileSize(1024))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+
+	for i := 0; i < 10; i++ {
+		go func(t *testing.T, id int) {
+			t.Log(fmt.Sprintf("Reader %03d started", id))
+
+			var as []string
+			for {
+				db.Collection("data").List(&as)
+				//t.Log(fmt.Sprintf("Reader %03d Apps amount:", id), len(as))
+			}
+		}(t, i)
+	}
+
+	// Flooding the db with 10 batches of 200 parallel object stores
+	// Usually it fails on 2nd batch if something is going wrong
+	for b := 0; b < 10; b++ {
+		// Spin up 200 parallel threads
+		wg := &sync.WaitGroup{}
+		for i := 0; i < 200; i++ {
+			wg.Add(1)
+			go func(t *testing.T, wg *sync.WaitGroup, batch, id int) {
+				defer wg.Done()
+
+				t.Run(fmt.Sprintf("%03d-%04d Create Item", batch, id), func(t *testing.T) {
+					k := fmt.Sprintf("%03d-%04d", batch, id)
+					v := fmt.Sprintf("TEST %03d-%04d Test", batch, id)
+					err := db.Collection("data").Add(k, v)
+
+					if err != nil {
+						t.Errorf("Failed to set Item: %v", err)
+					}
+				})
+			}(t, wg, b, i)
+		}
+		wg.Wait()
+	}
+}
