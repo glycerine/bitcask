@@ -1,4 +1,8 @@
 
+<a name="v2.1.2"></a>
+## [v2.1.2](https://go.mills.io/bitcask/v2/compare/v2.1.1...v2.1.2) (2025-03-01)
+
+
 <a name="v2.1.1"></a>
 ## [v2.1.1](https://go.mills.io/bitcask/v2/compare/v2.1.0...v2.1.1) (2024-09-19)
 
@@ -14,6 +18,10 @@
 
 * Add support for migrations again (#269)
 * Add bitcask CLI to the Docker image too
+
+### Updates
+
+* Update CHANGELOG for v2.1.1
 
 
 <a name="v2.1.0"></a>
