@@ -46,8 +46,12 @@ func (l *List) Range(start, stop int64, fn func(i int64, value []byte, quit *boo
 	max := l.indexKey(x + int64(stop))
 	var i int64 // 0
 	ErrStopIteration := errors.New("err: stop iteration")
-	err = l.db.Scan(min, func(key Key) error {
-		if key != nil && bytes.Compare(key, max) <= 0 {
+	err = l.db.Scan(l.keyPrefix(), func(key Key) error {
+		if key == nil {
+			return ErrStopIteration
+		} else if bytes.Compare(key, max) > 0 {
+			return ErrStopIteration
+		} else if bytes.Compare(key, min) >= 0 {
 			val, err := l.db.Get(key)
 			if err != nil {
 				return err
@@ -59,7 +63,7 @@ func (l *List) Range(start, stop int64, fn func(i int64, value []byte, quit *boo
 			i++
 			return nil
 		}
-		return ErrStopIteration
+		return nil
 	})
 	if err == ErrStopIteration {
 		return nil
