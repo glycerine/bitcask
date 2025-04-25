@@ -120,4 +120,30 @@ func TestCollection(t *testing.T) {
 		require.NoError(t, c.List(&actual))
 		assert.Equal(t, expected, actual)
 	})
+
+	t.Run("List proper prefix", func(t *testing.T) {
+		db := setupDB(t)
+		defer db.Close()
+		c := db.Collection("users")
+		c2 := db.Collection("users2")
+
+		var (
+			actual   []User
+			expected []User
+		)
+
+		require.NoError(t, c.List(&actual))
+		assert.EqualValues(t, expected, actual)
+
+		require.NoError(t, c.Add("prologic", User{"James", 21}))
+		require.NoError(t, c2.Add("another", User{"James2", 22}))
+
+		actual = nil
+		expected = []User{
+			{"James", 21},
+		}
+
+		require.NoError(t, c.List(&actual))
+		assert.Equal(t, expected, actual)
+	})
 }

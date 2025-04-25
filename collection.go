@@ -30,7 +30,7 @@ func (c *Collection) makeKey(id string) Key {
 }
 
 func (c *Collection) makePrefix() Key {
-	return Key(c.name)
+	return Key(fmt.Sprintf("%s/", c.name))
 }
 
 // Add adds a new object to the collection
