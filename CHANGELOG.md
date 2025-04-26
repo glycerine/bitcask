@@ -1,6 +1,19 @@
 
+<a name="v2.1.3"></a>
+## [v2.1.3](https://go.mills.io/bitcask/v2/compare/v2.1.2...v2.1.3) (2025-04-26)
+
+### Bug Fixes
+
+* Fix List.Range (#273)
+* Fix docker publish workflow
+
+
 <a name="v2.1.2"></a>
 ## [v2.1.2](https://go.mills.io/bitcask/v2/compare/v2.1.1...v2.1.2) (2025-03-01)
+
+### Updates
+
+* Update CHANGELOG for v2.1.2
 
 
 <a name="v2.1.1"></a>
