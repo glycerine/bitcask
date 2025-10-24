@@ -22,6 +22,7 @@ COPY ./internal/config/*.go ./internal/config/
 COPY ./internal/data/*.go ./internal/data/
 COPY ./internal/index/*.go ./internal/index/
 COPY ./internal/metadata/*.go ./internal/metadata/
+COPY ./internal/migrations/*.go ./internal/migrations/
 COPY ./cmd/bitcask/*.go ./cmd/bitcask/
 COPY ./cmd/bitcaskd/*.go ./cmd/bitcaskd/
 
