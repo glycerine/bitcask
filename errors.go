@@ -47,7 +47,7 @@ type ErrBadConfig struct {
 	Err error
 }
 
-// Is returns true if the provided target error is the same as ErrBadConfig.
+// Is returns true if the provided target error is the same as ErrBadMetadata.
 func (e *ErrBadConfig) Is(target error) bool {
 	if _, ok := target.(*ErrBadConfig); ok {
 		return true
@@ -68,9 +68,9 @@ type ErrBadMetadata struct {
 	Err error
 }
 
-// Is returns true if the provided target error is the same as ErrBadConfig.
+// Is returns true if the provided target error is the same as ErrBadMetadata.
 func (e *ErrBadMetadata) Is(target error) bool {
-	if _, ok := target.(*ErrBadConfig); ok {
+	if _, ok := target.(*ErrBadMetadata); ok {
 		return true
 	}
 	return errors.Is(e.Err, target)
