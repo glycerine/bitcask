@@ -1,4 +1,4 @@
-module go.mills.io/bitcask/v2
+module github.com/glycerine/bitcask/v2
 
 go 1.18
 
@@ -14,6 +14,7 @@ require (
 	github.com/spf13/viper v1.18.2
 	github.com/stretchr/testify v1.9.0
 	github.com/tidwall/redcon v1.6.2
+	go.mills.io/bitcask/v2 v2.1.5
 	golang.org/x/exp v0.0.0-20240506185415-9bf2ced13842
 )
 
@@ -33,7 +34,7 @@ require (
 	github.com/spf13/afero v1.11.0 // indirect
 	github.com/spf13/cast v1.6.0 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
-	github.com/tidwall/btree v1.7.0 // indirect
+	github.com/tidwall/btree v1.8.1 // indirect
 	github.com/tidwall/match v1.1.1 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/sys v0.20.0 // indirect
