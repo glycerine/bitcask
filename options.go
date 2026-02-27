@@ -29,7 +29,7 @@ const (
 	DefaultMaxValueSize = uint64(1 << 16) // 65KB
 
 	// DefaultSyncWrites is the default file synchronization action
-	DefaultSyncWrites = false
+	DefaultSyncWrites = true // false
 
 	// DefaultOpenReadonly if true opens the database in read-only mode if it is already opened for writing by another process.
 	DefaultOpenReadonly = false
