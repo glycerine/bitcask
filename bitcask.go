@@ -17,12 +17,12 @@ import (
 	iradix "github.com/hashicorp/go-immutable-radix/v2"
 	log "github.com/sirupsen/logrus"
 
-	"go.mills.io/bitcask/v2/internal"
-	"go.mills.io/bitcask/v2/internal/config"
-	"go.mills.io/bitcask/v2/internal/data"
-	"go.mills.io/bitcask/v2/internal/index"
-	"go.mills.io/bitcask/v2/internal/metadata"
-	"go.mills.io/bitcask/v2/internal/migrations"
+	"github.com/glycerine/bitcask/v2/internal"
+	"github.com/glycerine/bitcask/v2/internal/config"
+	"github.com/glycerine/bitcask/v2/internal/data"
+	"github.com/glycerine/bitcask/v2/internal/index"
+	"github.com/glycerine/bitcask/v2/internal/metadata"
+	"github.com/glycerine/bitcask/v2/internal/migrations"
 )
 
 const lockfile = "lock"

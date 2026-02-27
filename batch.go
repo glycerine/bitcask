@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"sync"
 
-	"go.mills.io/bitcask/v2/internal"
-	"go.mills.io/bitcask/v2/internal/codec"
-	"go.mills.io/bitcask/v2/internal/config"
+	"github.com/glycerine/bitcask/v2/internal"
+	"github.com/glycerine/bitcask/v2/internal/codec"
+	"github.com/glycerine/bitcask/v2/internal/config"
 )
 
 type batchOptions struct {

@@ -8,7 +8,7 @@ import (
 
 	"github.com/pkg/errors"
 
-	"go.mills.io/bitcask/v2/internal"
+	"github.com/glycerine/bitcask/v2/internal"
 )
 
 var (

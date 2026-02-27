@@ -3,8 +3,8 @@ package bitcask
 import (
 	"errors"
 
+	"github.com/glycerine/bitcask/v2/internal"
 	iradix "github.com/hashicorp/go-immutable-radix/v2"
-	"go.mills.io/bitcask/v2/internal"
 )
 
 var (

@@ -3,7 +3,7 @@ package bitcask
 import (
 	"os"
 
-	"go.mills.io/bitcask/v2/internal/config"
+	"github.com/glycerine/bitcask/v2/internal/config"
 )
 
 const (

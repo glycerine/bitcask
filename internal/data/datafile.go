@@ -11,8 +11,8 @@ import (
 	"github.com/pkg/errors"
 	"golang.org/x/exp/mmap"
 
-	"go.mills.io/bitcask/v2/internal"
-	"go.mills.io/bitcask/v2/internal/codec"
+	"github.com/glycerine/bitcask/v2/internal"
+	"github.com/glycerine/bitcask/v2/internal/codec"
 )
 
 const (

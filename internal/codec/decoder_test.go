@@ -6,9 +6,9 @@ import (
 	"io"
 	"testing"
 
+	"github.com/glycerine/bitcask/v2/internal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.mills.io/bitcask/v2/internal"
 )
 
 func BenchmarkDecoder(b *testing.B) {

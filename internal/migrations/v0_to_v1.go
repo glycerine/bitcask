@@ -4,7 +4,7 @@ import (
 	"io"
 	"os"
 
-	"go.mills.io/bitcask/v2/internal"
+	"github.com/glycerine/bitcask/v2/internal"
 )
 
 // ApplyV0ToV1 applies the v0 to v1 migration to the given database by iterating

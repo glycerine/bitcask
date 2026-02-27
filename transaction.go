@@ -6,9 +6,9 @@ import (
 	"io"
 
 	"github.com/abcum/lcp"
+	"github.com/glycerine/bitcask/v2/internal"
+	"github.com/glycerine/bitcask/v2/internal/data"
 	iradix "github.com/hashicorp/go-immutable-radix/v2"
-	"go.mills.io/bitcask/v2/internal"
-	"go.mills.io/bitcask/v2/internal/data"
 )
 
 // Txn is an transaction that represents a snapshot view of the current key space
